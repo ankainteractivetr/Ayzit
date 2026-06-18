@@ -1,5 +1,6 @@
 # =============================================================================
-# Ayzıt— C++20 / WinUI 3 (Windows App SDK), MSBuild + Inno Setup
+# Ayzıt — C++20 / WinUI 3 (Windows App SDK), MSBuild + Inno Setup
+# Canonical .gitignore (lives on `main`; every branch pulls from here).
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -21,9 +22,10 @@ ARM64/
 *.VC.opendb
 
 # -----------------------------------------------------------------------------
-# Visual Studio IDE noise (keep .sln, .vcxproj, .vcxproj.filters)
+# Visual Studio IDE noise (keep .slnx, .vcxproj, .vcxproj.filters)
 # -----------------------------------------------------------------------------
 .vs/
+.vscode/
 enc_temp_folder/
 *.ncb
 *.sdf
@@ -31,6 +33,13 @@ enc_temp_folder/
 *.cachefile
 *.aps
 ipch/
+# MSBuild .slnx solution scratch (e.g. Ayzit.slnx.metaproj.tmp)
+*.metaproj
+*.metaproj.tmp
+# VS project-upgrade leftovers
+[Bb]ackup*/
+_UpgradeReport_Files/
+UpgradeLog*.htm
 
 # -----------------------------------------------------------------------------
 # Windows App SDK / WinUI 3 generated files
@@ -80,6 +89,7 @@ packages/
 *.exp
 *.dll
 *.exe
+*.res
 *.map
 *.pgc
 *.pgd
@@ -128,6 +138,12 @@ TestResults/
 crash_*.dmp
 
 # -----------------------------------------------------------------------------
+# Runtime user data (settings.ini lives in %LOCALAPPDATA%\Ayzit; only matters
+# if the known-folder lookup fails and it falls back next to the exe)
+# -----------------------------------------------------------------------------
+settings.ini
+
+# -----------------------------------------------------------------------------
 # Editor / OS noise
 # -----------------------------------------------------------------------------
 .DS_Store
@@ -137,3 +153,17 @@ Desktop.ini
 *.bak
 *.tmp
 *~
+
+# -----------------------------------------------------------------------------
+# Vendored third-party libraries (libs/Assimp, libs/FreeImage)
+# Everything under libs/ is a shipped dependency, not build output, so the whole
+# tree is force-tracked. These rules must override BOTH the *.lib / *.dll rules
+# AND the [Dd]ebug / [Rr]elease / x64 / [Bb]in directory rules above — otherwise a
+# vendored binary shipping inside e.g. libs/SomeLib/lib/Release/ would be swallowed.
+# Order matters: '!libs/**/' re-includes every nested directory first (git cannot
+# re-include a file whose parent directory stays ignored), then '!libs/**' the files.
+# Keep this block LAST so it has the final say over every ignore rule above.
+# -----------------------------------------------------------------------------
+!libs/
+!libs/**/
+!libs/**
