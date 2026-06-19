@@ -1,0 +1,1139 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="MainWindow.xaml" />
+    <Page Include="ConversionWindow.xaml" />
+    <Page Include="Styles\Theme.xaml">
+      <Filter>Styles</Filter>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="MainWindow.idl" />
+    <Midl Include="ConversionWindow.idl" />
+    <Midl Include="OCursorHost.idl">
+      <Filter>Viewport</Filter>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp" />
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\Wide310x150Logo.scale-200.png">
+      <Filter>Assets</Filter>
+    </Image>
+    <Image Include="Assets\StoreLogo.png">
+      <Filter>Assets</Filter>
+    </Image>
+    <Image Include="Assets\Square150x150Logo.scale-200.png">
+      <Filter>Assets</Filter>
+    </Image>
+    <Image Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png">
+      <Filter>Assets</Filter>
+    </Image>
+    <Image Include="Assets\Square44x44Logo.scale-200.png">
+      <Filter>Assets</Filter>
+    </Image>
+    <Image Include="Assets\SplashScreen.scale-200.png">
+      <Filter>Assets</Filter>
+    </Image>
+    <Image Include="Assets\LockScreenLogo.scale-200.png">
+      <Filter>Assets</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Ayzit.rc" />
+    <None Include="Ayzit.ico">
+      <Filter>Assets</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{0d006688-7884-4971-b561-7aaa0d50ef94}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="readme.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="app.manifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <AppxManifest Include="Package.appxmanifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="framework">
+      <UniqueIdentifier>{a7c31b58-4d2e-4f96-8b0a-6e1d29c47f53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core">
+      <UniqueIdentifier>{d1a779ed-3262-4700-a8b1-1544b692d3b9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\Error">
+      <UniqueIdentifier>{f43ac198-04b8-4608-aa1d-d96b6541842d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\Error\Exception">
+      <UniqueIdentifier>{f3d9e38b-9c10-41bd-ae87-7aa3eea97dbc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\Error\ExceptionHandler">
+      <UniqueIdentifier>{9db5eea0-47f8-47ec-ab00-cc28513ca1a1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\IO">
+      <UniqueIdentifier>{47b5f83e-79a2-4d14-9fb1-8c2ad05052b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\IO\File">
+      <UniqueIdentifier>{42c0409d-d176-4388-8048-2244bb997520}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\IO\FilePicker">
+      <UniqueIdentifier>{bdd31ebd-6f73-4da4-a68c-341c6bf9b05a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\IO\Folder">
+      <UniqueIdentifier>{7a1c4e92-83d6-4b15-9c08-2e5f7a9d3b41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\RecentFiles">
+      <UniqueIdentifier>{4d7f2a9c-8b35-4e61-a0d8-6c1e9f3b5a72}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\Localization">
+      <UniqueIdentifier>{6e2c1f8a-3b94-4d5e-8a17-9c0b2d4e6f81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\Object">
+      <UniqueIdentifier>{53df9403-ed72-407a-b5d9-7bd5a4863f18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Core\Settings">
+      <UniqueIdentifier>{5b8e2a9c-1f47-4c03-9d6b-3a7e0c52d814}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics">
+      <UniqueIdentifier>{9555022f-d420-4088-90bd-d647563310b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Bitmap">
+      <UniqueIdentifier>{a4e7c218-6d59-44b0-9f3a-7c1e2b8d4f60}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Image">
+      <UniqueIdentifier>{c8f3a91e-2b47-4d6a-9e15-3a8b7c0d2e54}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Print">
+      <UniqueIdentifier>{5d8f3c20-7a4e-49b6-8c1d-2e9a60b7f435}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Renderer">
+      <UniqueIdentifier>{73da5f73-d24b-496a-a01f-c492be793c63}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\D3D12">
+      <UniqueIdentifier>{2f9c4d18-6b5a-4e3c-9d72-0a1b8c6e4f57}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Camera">
+      <UniqueIdentifier>{8a1e7b34-5c2d-4f96-b083-d51a9e2c7640}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Overlay">
+      <UniqueIdentifier>{7e3a9c61-4b28-4d57-9f1a-2c6b8e0d3f45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Animation">
+      <UniqueIdentifier>{3c7e9a52-8b14-4d6f-a209-5e8c1b7d04f3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Renderer\Shaders">
+      <UniqueIdentifier>{6f1a8d34-2c95-4e70-b813-9d4a6c2e51f8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Renderer\Passes">
+      <UniqueIdentifier>{9b2e4c17-7a36-4d85-bc41-2f9d6a8e0c53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Compositor">
+      <UniqueIdentifier>{4d7c1f02-9e58-4a13-8b6d-3c0a7e9f21b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Viewport">
+      <UniqueIdentifier>{a8f3b261-5d04-4c79-9e1a-6b2f8d40c7e5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Resource">
+      <UniqueIdentifier>{2b6f1a4d-9c3e-4d77-8b21-5f0a6e8c1d92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\Model">
+      <UniqueIdentifier>{6b3398a4-a273-4aa6-85c4-f4a7432e688e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\Graphics\ModelConversion">
+      <UniqueIdentifier>{7c2e9f10-4b6a-4d3e-9a1b-2f5c8e0d6a44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI">
+      <UniqueIdentifier>{9e4f7a21-6c58-4b3d-a1f0-8d2b5e96c437}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI\Dialog">
+      <UniqueIdentifier>{7b1e0d92-5c43-4f8a-bd16-2a9c3e7f04d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI\DragDrop">
+      <UniqueIdentifier>{3f8b2c61-7a4d-4e29-9c05-b6d18e3a72f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI\Menu">
+      <UniqueIdentifier>{bbf67dac-12d9-4b43-9d53-f3c7af1c9bb2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI\Presentation">
+      <UniqueIdentifier>{6c1d8a37-2e94-4f05-b8a1-3d7e6c2b9f48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI\Viewport">
+      <UniqueIdentifier>{4e2a7d05-9c81-4b36-a0f7-1d8c6b3e94a2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI\Cursor">
+      <UniqueIdentifier>{7b3e9c12-4a85-4f60-9d27-3c1e8a5b6f04}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\GUI\Transport">
+      <UniqueIdentifier>{a1f4c7e2-9b56-4d80-8e31-6c2a9f3b1d75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System">
+      <UniqueIdentifier>{18236ce9-837c-467a-9dfe-2dec4393c589}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Windows">
+      <UniqueIdentifier>{b1bbcd2f-ebd6-492c-9179-c60c0c0d485b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Shell">
+      <UniqueIdentifier>{8f3c2a91-5b6e-4d07-9a3f-1c8e74b2d650}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Clipboard">
+      <UniqueIdentifier>{021c2623-dbbc-4b6f-8f90-358187602dce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Instance">
+      <UniqueIdentifier>{2e9d47c3-81fa-4b29-b7d5-93a6c0e15f84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Time">
+      <UniqueIdentifier>{92a3849c-334e-487e-91ad-fdae16c1c589}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Process">
+      <UniqueIdentifier>{354edb97-f31b-4fd4-86e7-f6a9dee9b6a9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Window">
+      <UniqueIdentifier>{a4f7c1e2-9b03-4d56-8e21-7c5f0a9b1d34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="framework\System\Input">
+      <UniqueIdentifier>{c5d2a9f3-7b41-4e60-8a23-9f1c6d0e3b85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Settings">
+      <UniqueIdentifier>{2c7d9a14-5e83-4b62-9f08-1a6d3e7c5b29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="About">
+      <UniqueIdentifier>{7f4a2c98-6b13-4e50-9d27-8c0a5e1f3b46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Paths">
+      <UniqueIdentifier>{8e3b1f96-4c27-4a05-bd71-9c2e6a4f0d83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Links">
+      <UniqueIdentifier>{5a9c2e71-3b48-4d6f-8e10-7c4b1a9d6f52}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Styles">
+      <UniqueIdentifier>{f1d6b3a9-7c52-4e08-9b34-2a8e6c1f5d70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shell">
+      <UniqueIdentifier>{3a7e1c84-6d2b-4f51-9a08-7c3e5b1d2f64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Localization">
+      <UniqueIdentifier>{9c4b2e71-8a35-4d06-bf19-2e7c6a3b5d80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Launch">
+      <UniqueIdentifier>{1f8d3a64-5c92-4b07-8e23-6a4d1c9f2b50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strings">
+      <UniqueIdentifier>{6e2a9c13-4b78-4d50-9f06-3c8e1a7b5d24}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strings\en-US">
+      <UniqueIdentifier>{8b1f4c72-3a96-4e08-bd57-1c9e2a6d4f30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strings\tr-TR">
+      <UniqueIdentifier>{4d9c2e81-7b35-4f60-a012-5e8c3a1b9d76}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="framework\Core\Error\Exception\IException.hpp">
+      <Filter>framework\Core\Error\Exception</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Error\Exception\OException.hpp">
+      <Filter>framework\Core\Error\Exception</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Error\ExceptionHandler\IExceptionHandler.hpp">
+      <Filter>framework\Core\Error\ExceptionHandler</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Error\ExceptionHandler\OExceptionHandler.hpp">
+      <Filter>framework\Core\Error\ExceptionHandler</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\File\IFile.hpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\File\IIniFile.hpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\File\ITextFile.hpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\File\OFile.hpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\File\OIniFile.hpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\File\OTextFile.hpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\FilePicker\IFilePicker.hpp">
+      <Filter>framework\Core\IO\FilePicker</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\FilePicker\OFilePicker.hpp">
+      <Filter>framework\Core\IO\FilePicker</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\IO\Folder\KnownFolders.hpp">
+      <Filter>framework\Core\IO\Folder</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Localization\ILocalizationService.hpp">
+      <Filter>framework\Core\Localization</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Localization\OLocalizationService.hpp">
+      <Filter>framework\Core\Localization</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Object\IObject.hpp">
+      <Filter>framework\Core\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Object\ObjectIdentity.hpp">
+      <Filter>framework\Core\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Object\OObject.hpp">
+      <Filter>framework\Core\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Settings\IProgramSettings.hpp">
+      <Filter>framework\Core\Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\Settings\OProgramSettings.hpp">
+      <Filter>framework\Core\Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Surface.hpp">
+      <Filter>framework\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Bitmap\IBitmapFactory.hpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Bitmap\ISurfaceBitmap.hpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Bitmap\ISurfaceBitmapFactory.hpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Bitmap\OBitmapFactory.hpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Bitmap\OContinuousBitmap.hpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Bitmap\OStillBitmap.hpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Bitmap\OSurfaceBitmapFactory.hpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\DecodedImage.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\IImageDecoder.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\IImageEncoder.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\IImageFileReader.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\IImageMetadataReader.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\IImageThumbnailer.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\ImageFrame.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\ImageInfoText.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\ImageMetadata.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\ImageSequence.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\OFreeImageDecoder.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\OFreeImageEncoder.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\OImageFileReader.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\OImageMetadataReader.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\OWicImageDecoder.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Image\OWicImageThumbnailer.hpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\IRenderer.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\I2DRenderer.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\O2DRenderer.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\I3DRenderer.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\O3DRenderer.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\RenderTargets.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\OIblBaker.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\RenderView.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\LightSet.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\IRenderPass.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\OPassContext.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\ORenderPassChain.hpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OGBufferPass.hpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OLightingPass.hpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OSsaoPass.hpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OSkyboxPass.hpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OGridPass.hpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OBloomPass.hpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OTonemapResolvePass.hpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\D3D12\D3D12Common.hpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\D3D12\OD3D12Context.hpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\D3D12\ORootSigBuilder.hpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\D3D12\OPsoBuilder.hpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\D3D12\ORenderTarget.hpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\D3D12\ORenderTargetPool.hpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\D3D12\OFrameDescriptorRing.hpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\IHudSource.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\OD3D11On12Bridge.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\ICompositor.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\OD2DCompositor.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\OFrameMailbox.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\OSharedFrameRing.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\ORenderWorker.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Camera\ICamera.hpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Camera\IOrbitCamera.hpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Camera\IFlyCamera.hpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Camera\OOrbitCamera.hpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Camera\OFlyCamera.hpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Overlay\OAxisGizmo.hpp">
+      <Filter>framework\Graphics\Overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Overlay\OCaptionButtons.hpp">
+      <Filter>framework\Graphics\Overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Overlay\OViewportControls.hpp">
+      <Filter>framework\Graphics\Overlay</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Resource\IGraphicsResourceKeeper.hpp">
+      <Filter>framework\Graphics\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Resource\OGraphicsResourceKeeper.hpp">
+      <Filter>framework\Graphics\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\DragDrop\IFileDropTarget.hpp">
+      <Filter>framework\GUI\DragDrop</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\DragDrop\OFileDropTarget.hpp">
+      <Filter>framework\GUI\DragDrop</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Dialog\DialogRequest.hpp">
+      <Filter>framework\GUI\Dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Dialog\IDialogService.hpp">
+      <Filter>framework\GUI\Dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Dialog\ODialogService.hpp">
+      <Filter>framework\GUI\Dialog</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Menu\IMenuFactory.hpp">
+      <Filter>framework\GUI\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Menu\MenuCommand.hpp">
+      <Filter>framework\GUI\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Menu\OMenuFactory.hpp">
+      <Filter>framework\GUI\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Menu\IRecentFilesMenu.hpp">
+      <Filter>framework\GUI\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Menu\ORecentFilesMenu.hpp">
+      <Filter>framework\GUI\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Presentation\BitmapConversion.hpp">
+      <Filter>framework\GUI\Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Presentation\IImagePresenter.hpp">
+      <Filter>framework\GUI\Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Presentation\OImagePresenter.hpp">
+      <Filter>framework\GUI\Presentation</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Viewport\Extent.hpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Viewport\IFramingPolicy.hpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Viewport\IImageViewport.hpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Viewport\OFitOrNativeFraming.hpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Viewport\OImageViewport.hpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Viewport\PanBounds.hpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Cursor\CursorShape.hpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Cursor\ICursorRule.hpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Cursor\OClickableCursorRule.hpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Cursor\OViewportDragCursorRule.hpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Cursor\OSurfaceCursorRule.hpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Cursor\IHoverCursorController.hpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Cursor\OHoverCursorController.hpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Windows\windows.hpp">
+      <Filter>framework\System\Windows</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Time\UnixTime.hpp">
+      <Filter>framework\System\Time</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Time\OFrameRateCounter.hpp">
+      <Filter>framework\System\Time</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Time\OHighResolutionTimerScope.hpp">
+      <Filter>framework\System\Time</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Process\ExecutablePath.hpp">
+      <Filter>framework\System\Process</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\RecentFiles\RecentFile.hpp">
+      <Filter>framework\Core\RecentFiles</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\RecentFiles\IRecentFilesStore.hpp">
+      <Filter>framework\Core\RecentFiles</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\RecentFiles\IRecentFilesTracker.hpp">
+      <Filter>framework\Core\RecentFiles</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Core\RecentFiles\ORecentFilesTracker.hpp">
+      <Filter>framework\Core\RecentFiles</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Clipboard\IImageClipboard.hpp">
+      <Filter>framework\System\Clipboard</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Clipboard\OImageClipboard.hpp">
+      <Filter>framework\System\Clipboard</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Print\PrintRequest.hpp">
+      <Filter>framework\Graphics\Print</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Print\PageFitting.hpp">
+      <Filter>framework\Graphics\Print</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Print\IImagePrinter.hpp">
+      <Filter>framework\Graphics\Print</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Print\OImagePrinter.hpp">
+      <Filter>framework\Graphics\Print</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Shell\ILinkOpener.hpp">
+      <Filter>framework\System\Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Shell\OLinkOpener.hpp">
+      <Filter>framework\System\Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Shell\IShellRegistrar.hpp">
+      <Filter>framework\System\Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Shell\OShellRegistrar.hpp">
+      <Filter>framework\System\Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Window\WindowIcon.hpp">
+      <Filter>framework\System\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Window\WindowPlacement.hpp">
+      <Filter>framework\System\Window</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Input\OFreeLookInput.hpp">
+      <Filter>framework\System\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Instance\IInstanceChannel.hpp">
+      <Filter>framework\System\Instance</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\System\Instance\OInstanceChannel.hpp">
+      <Filter>framework\System\Instance</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Transport\PlaybackStatus.hpp">
+      <Filter>framework\GUI\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Transport\ITransportController.hpp">
+      <Filter>framework\GUI\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Transport\OTransportController.hpp">
+      <Filter>framework\GUI\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Transport\ITimelineView.hpp">
+      <Filter>framework\GUI\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\GUI\Transport\OTimelineView.hpp">
+      <Filter>framework\GUI\Transport</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\BoundingBox.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\Vertex.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\ModelTexture.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\Material.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\Mesh.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\ModelNode.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\ModelBone.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\ModelAnimationClip.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\Model.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Animation\SkeletonPose.hpp">
+      <Filter>framework\Graphics\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Animation\Skeleton.hpp">
+      <Filter>framework\Graphics\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Animation\OAnimationSampler.hpp">
+      <Filter>framework\Graphics\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\IModelDecoder.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\OAssimpModelDecoder.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\IModelFileReader.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\OModelFileReader.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\ModelInfoText.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\ModelConversionRequest.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\IModelConverter.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\IModelExporter.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\OModelConverter.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\OAssimpModelExporter.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="IAyzitSettings.hpp">
+      <Filter>Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="OAyzitSettings.hpp">
+      <Filter>Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="OAyzitHudSource.hpp">
+      <Filter>Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="OCursorHost.h">
+      <Filter>Viewport</Filter>
+    </ClInclude>
+    <ClInclude Include="AyzitPaths.hpp">
+      <Filter>Paths</Filter>
+    </ClInclude>
+    <ClInclude Include="AyzitLinks.hpp">
+      <Filter>Links</Filter>
+    </ClInclude>
+    <ClInclude Include="SettingsState.hpp">
+      <Filter>Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="ISettingsPresenter.hpp">
+      <Filter>Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="OSettingsPresenter.hpp">
+      <Filter>Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="OAboutDialog.hpp">
+      <Filter>About</Filter>
+    </ClInclude>
+    <ClInclude Include="OSettingsDialog.hpp">
+      <Filter>Settings</Filter>
+    </ClInclude>
+    <ClInclude Include="IShellIntegration.hpp">
+      <Filter>Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="OShellIntegration.hpp">
+      <Filter>Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="AyzitShell.hpp">
+      <Filter>Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="ModelFormats.hpp">
+      <Filter>Shell</Filter>
+    </ClInclude>
+    <ClInclude Include="Language.hpp">
+      <Filter>Localization</Filter>
+    </ClInclude>
+    <ClInclude Include="LocalizedDialog.hpp">
+      <Filter>Localization</Filter>
+    </ClInclude>
+    <ClInclude Include="LaunchRequest.hpp">
+      <Filter>Launch</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="framework\Core\Error\Exception\OException.cpp">
+      <Filter>framework\Core\Error\Exception</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\Error\ExceptionHandler\OExceptionHandler.cpp">
+      <Filter>framework\Core\Error\ExceptionHandler</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\IO\File\IFile.cpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\IO\File\OFile.cpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\IO\File\OIniFile.cpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\IO\File\OTextFile.cpp">
+      <Filter>framework\Core\IO\File</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\IO\FilePicker\OFilePicker.cpp">
+      <Filter>framework\Core\IO\FilePicker</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\IO\Folder\KnownFolders.cpp">
+      <Filter>framework\Core\IO\Folder</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Time\UnixTime.cpp">
+      <Filter>framework\System\Time</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Time\OFrameRateCounter.cpp">
+      <Filter>framework\System\Time</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Time\OHighResolutionTimerScope.cpp">
+      <Filter>framework\System\Time</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Process\ExecutablePath.cpp">
+      <Filter>framework\System\Process</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\Localization\OLocalizationService.cpp">
+      <Filter>framework\Core\Localization</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\Object\OObject.cpp">
+      <Filter>framework\Core\Object</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\Settings\OProgramSettings.cpp">
+      <Filter>framework\Core\Settings</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Bitmap\OBitmapFactory.cpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Bitmap\OContinuousBitmap.cpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Bitmap\OStillBitmap.cpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Bitmap\OSurfaceBitmapFactory.cpp">
+      <Filter>framework\Graphics\Bitmap</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Image\ImageInfoText.cpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Image\OFreeImageDecoder.cpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Image\OFreeImageEncoder.cpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Image\OImageFileReader.cpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Image\OImageMetadataReader.cpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Image\OWicImageDecoder.cpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Image\OWicImageThumbnailer.cpp">
+      <Filter>framework\Graphics\Image</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\O2DRenderer.cpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\O3DRenderer.cpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\ORenderPassChain.cpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\OIblBaker.cpp">
+      <Filter>framework\Graphics\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OGBufferPass.cpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OLightingPass.cpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OSsaoPass.cpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OSkyboxPass.cpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OGridPass.cpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OBloomPass.cpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OTonemapResolvePass.cpp">
+      <Filter>framework\Graphics\Renderer\Passes</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\D3D12\OD3D12Context.cpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\D3D12\ORootSigBuilder.cpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\D3D12\OPsoBuilder.cpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\D3D12\ORenderTargetPool.cpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\D3D12\OFrameDescriptorRing.cpp">
+      <Filter>framework\Graphics\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Compositor\OD3D11On12Bridge.cpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Compositor\OD2DCompositor.cpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Compositor\OFrameMailbox.cpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Compositor\OSharedFrameRing.cpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Compositor\ORenderWorker.cpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Camera\OOrbitCamera.cpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Camera\OFlyCamera.cpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Overlay\OAxisGizmo.cpp">
+      <Filter>framework\Graphics\Overlay</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Overlay\OCaptionButtons.cpp">
+      <Filter>framework\Graphics\Overlay</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Overlay\OViewportControls.cpp">
+      <Filter>framework\Graphics\Overlay</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Animation\OAnimationSampler.cpp">
+      <Filter>framework\Graphics\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Resource\OGraphicsResourceKeeper.cpp">
+      <Filter>framework\Graphics\Resource</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\DragDrop\OFileDropTarget.cpp">
+      <Filter>framework\GUI\DragDrop</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Dialog\ODialogService.cpp">
+      <Filter>framework\GUI\Dialog</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Menu\OMenuFactory.cpp">
+      <Filter>framework\GUI\Menu</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Menu\ORecentFilesMenu.cpp">
+      <Filter>framework\GUI\Menu</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Presentation\BitmapConversion.cpp">
+      <Filter>framework\GUI\Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Presentation\OImagePresenter.cpp">
+      <Filter>framework\GUI\Presentation</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Viewport\OFitOrNativeFraming.cpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Viewport\OImageViewport.cpp">
+      <Filter>framework\GUI\Viewport</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Cursor\OClickableCursorRule.cpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Cursor\OViewportDragCursorRule.cpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Cursor\OSurfaceCursorRule.cpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Cursor\OHoverCursorController.cpp">
+      <Filter>framework\GUI\Cursor</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Core\RecentFiles\ORecentFilesTracker.cpp">
+      <Filter>framework\Core\RecentFiles</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Clipboard\OImageClipboard.cpp">
+      <Filter>framework\System\Clipboard</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Print\OImagePrinter.cpp">
+      <Filter>framework\Graphics\Print</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Shell\OLinkOpener.cpp">
+      <Filter>framework\System\Shell</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Shell\OShellRegistrar.cpp">
+      <Filter>framework\System\Shell</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Window\WindowIcon.cpp">
+      <Filter>framework\System\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Window\WindowPlacement.cpp">
+      <Filter>framework\System\Window</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Input\OFreeLookInput.cpp">
+      <Filter>framework\System\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\System\Instance\OInstanceChannel.cpp">
+      <Filter>framework\System\Instance</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Transport\OTransportController.cpp">
+      <Filter>framework\GUI\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\GUI\Transport\OTimelineView.cpp">
+      <Filter>framework\GUI\Transport</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Model\OAssimpModelDecoder.cpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Model\OModelFileReader.cpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\Model\ModelInfoText.cpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\ModelConversion\OModelConverter.cpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\ModelConversion\OAssimpModelExporter.cpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClCompile>
+    <ClCompile Include="OAyzitSettings.cpp">
+      <Filter>Settings</Filter>
+    </ClCompile>
+    <ClCompile Include="OAyzitHudSource.cpp">
+      <Filter>Viewport</Filter>
+    </ClCompile>
+    <ClCompile Include="OCursorHost.cpp">
+      <Filter>Viewport</Filter>
+    </ClCompile>
+    <ClCompile Include="AyzitPaths.cpp">
+      <Filter>Paths</Filter>
+    </ClCompile>
+    <ClCompile Include="OSettingsPresenter.cpp">
+      <Filter>Settings</Filter>
+    </ClCompile>
+    <ClCompile Include="OAboutDialog.cpp">
+      <Filter>About</Filter>
+    </ClCompile>
+    <ClCompile Include="OSettingsDialog.cpp">
+      <Filter>Settings</Filter>
+    </ClCompile>
+    <ClCompile Include="OShellIntegration.cpp">
+      <Filter>Shell</Filter>
+    </ClCompile>
+    <ClCompile Include="AyzitShell.cpp">
+      <Filter>Shell</Filter>
+    </ClCompile>
+    <ClCompile Include="ModelFormats.cpp">
+      <Filter>Shell</Filter>
+    </ClCompile>
+    <ClCompile Include="LocalizedDialog.cpp">
+      <Filter>Localization</Filter>
+    </ClCompile>
+    <ClCompile Include="LaunchRequest.cpp">
+      <Filter>Launch</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Include="Strings\en-US\Resources.resw">
+      <Filter>Strings\en-US</Filter>
+    </PRIResource>
+    <PRIResource Include="Strings\tr-TR\Resources.resw">
+      <Filter>Strings\tr-TR</Filter>
+    </PRIResource>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\GBufferVS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\GBufferPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\ShadowVS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\FullscreenVS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\LightingPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\TonemapResolvePS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\BloomBrightPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\BloomBlurPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\SsaoPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\SsaoBlurPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\IblSkyPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\IblIrradiancePS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\SkyboxPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\GridPS.hlsl">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </FxCompile>
+    <None Include="framework\Graphics\Renderer\Shaders\IblShared.hlsli">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </None>
+    <None Include="framework\Graphics\Renderer\Shaders\GBufferShared.hlsli">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </None>
+    <None Include="framework\Graphics\Renderer\Shaders\PbrShared.hlsli">
+      <Filter>framework\Graphics\Renderer\Shaders</Filter>
+    </None>
+  </ItemGroup>
+</Project>

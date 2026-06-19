@@ -1,0 +1,428 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Ayzit UI strings — tr-TR (Turkish).
+
+    Mirrors every id in Strings/en-US/Resources.resw. x:Uid property identifiers
+    localize XAML; plain identifiers are read from code via the localization
+    service. Keep this file's id set identical to the en-US one.
+  -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- ============================ Common ============================ -->
+  <data name="CommonOk" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="CommonYes" xml:space="preserve">
+    <value>Evet</value>
+  </data>
+  <data name="CommonNo" xml:space="preserve">
+    <value>Hayır</value>
+  </data>
+  <data name="CommonClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+
+  <!-- ===================== MainWindow — empty state ===================== -->
+  <data name="OpenTarget.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bir 3B model aç</value>
+  </data>
+  <data name="EmptyStateTitle.Text" xml:space="preserve">
+    <value>3B modeli buraya sürükleyin</value>
+  </data>
+  <data name="EmptyStateHint.Text" xml:space="preserve">
+    <value>veya göz atmak için tıklayın</value>
+  </data>
+
+  <!-- ===================== MainWindow — window chrome ===================== -->
+  <data name="PanelToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Paneli daralt / genişlet</value>
+  </data>
+
+  <!-- ===================== MainWindow — toolbar clusters ===================== -->
+  <data name="OpenBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Bir 3B model aç</value>
+  </data>
+  <data name="OpenBtnLabel.Text" xml:space="preserve">
+    <value>AÇ</value>
+  </data>
+  <data name="ConvertBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Modeli dönüştür</value>
+  </data>
+  <data name="ConvertBtnLabel.Text" xml:space="preserve">
+    <value>DÖNÜŞTÜR</value>
+  </data>
+  <data name="OptionsBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Seçenekler</value>
+  </data>
+  <data name="OptionsBtnLabel.Text" xml:space="preserve">
+    <value>SEÇENEKLER</value>
+  </data>
+  <data name="AboutBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Ayzıt Hakkında</value>
+  </data>
+  <data name="AboutBtnLabel.Text" xml:space="preserve">
+    <value>HAKKINDA</value>
+  </data>
+
+  <!-- ===================== MainWindow — transport ===================== -->
+  <data name="AnimationCombo.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Geçerli animasyon</value>
+  </data>
+  <data name="SpeedCombo.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Oynatma hızı</value>
+  </data>
+  <data name="PrevAnimBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Önceki animasyon</value>
+  </data>
+  <data name="RewindBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Geri sarmak için basılı tutun (2×)</value>
+  </data>
+  <data name="PlayPauseBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Oynat / Duraklat</value>
+  </data>
+  <data name="ForwardBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>İleri sarmak için basılı tutun (2×)</value>
+  </data>
+  <data name="NextAnimBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Sonraki animasyon</value>
+  </data>
+
+  <!-- ===================== Viewport HUD (code) ===================== -->
+  <data name="AnimStaticPose" xml:space="preserve">
+    <value>Sabit Poz</value>
+  </data>
+  <data name="HudFieldVertices" xml:space="preserve">
+    <value>Köşeler</value>
+  </data>
+  <data name="HudFieldFaces" xml:space="preserve">
+    <value>Yüzler</value>
+  </data>
+  <data name="HudFieldMaterials" xml:space="preserve">
+    <value>Malzemeler</value>
+  </data>
+  <data name="HudFieldTextures" xml:space="preserve">
+    <value>Dokular</value>
+  </data>
+  <data name="HudFieldTexBaseColor" xml:space="preserve">
+    <value>Taban Rengi</value>
+  </data>
+  <data name="HudFieldTexNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="HudFieldTexMetalRough" xml:space="preserve">
+    <value>Metaliklik/Pürüz</value>
+  </data>
+  <data name="HudFieldTexEmissive" xml:space="preserve">
+    <value>Işıma</value>
+  </data>
+  <data name="HudFieldTexOcclusion" xml:space="preserve">
+    <value>Örtüşme</value>
+  </data>
+  <data name="HudFieldTexHeight" xml:space="preserve">
+    <value>Yükseklik</value>
+  </data>
+  <data name="HudFieldAnimations" xml:space="preserve">
+    <value>Animasyonlar</value>
+  </data>
+
+  <!-- ===================== Options dialog ===================== -->
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>SEÇENEKLER</value>
+  </data>
+  <data name="SettingsSectionGeneral" xml:space="preserve">
+    <value>GENEL</value>
+  </data>
+  <data name="SettingsSectionIntegration" xml:space="preserve">
+    <value>WINDOWS TÜMLEŞTİRME</value>
+  </data>
+  <data name="SettingsSectionViewport" xml:space="preserve">
+    <value>GÖRÜNÜM</value>
+  </data>
+  <data name="SettingsLanguageLabel" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="SettingsLangAuto" xml:space="preserve">
+    <value>Sistem varsayılanı</value>
+  </data>
+  <data name="SettingsLangTurkish" xml:space="preserve">
+    <value>Türkçe</value>
+  </data>
+  <data name="SettingsLangEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="SettingsAlwaysOnTop" xml:space="preserve">
+    <value>Ayzıt'ı tüm pencerelerin üstünde tut</value>
+  </data>
+  <data name="SettingsRegisterTypes" xml:space="preserve">
+    <value>Ayzıt'ı bilinen 3B dosyalar için kaydet</value>
+  </data>
+  <data name="SettingsConvertVerb" xml:space="preserve">
+    <value>Sağ tık menüsüne “Ayzıt ile Dönüştür” ekle</value>
+  </data>
+  <data name="SettingsIntegrationHint" xml:space="preserve">
+    <value>Ayzıt, desteklenen 3B biçimleri için “Birlikte aç” menüsünde ve bu dosyaların sağ tık menüsünde görünür. Varsayılan uygulama onayını Windows kendisi ister.</value>
+  </data>
+  <data name="SettingsShowFps" xml:space="preserve">
+    <value>FPS göster</value>
+  </data>
+  <data name="SettingsShowModelInfo" xml:space="preserve">
+    <value>Model bilgisini göster</value>
+  </data>
+  <data name="SettingsVsync" xml:space="preserve">
+    <value>Dikey eşitleme</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>Kaydet</value>
+  </data>
+  <data name="SettingsDefaults" xml:space="preserve">
+    <value>Varsayılanlar</value>
+  </data>
+  <data name="SettingsCancel" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="SettingsRestartTitle" xml:space="preserve">
+    <value>Yeniden başlatma gerekli</value>
+  </data>
+  <data name="SettingsRestartMessage" xml:space="preserve">
+    <value>Dil değişikliğinin geçerli olması için Ayzıt'ın yeniden başlatılması gerekiyor.
+
+Şimdi yeniden başlatılsın mı?</value>
+  </data>
+
+  <!-- ===================== About dialog ===================== -->
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Ayzıt Hakkında</value>
+  </data>
+  <data name="AboutAppName" xml:space="preserve">
+    <value>Ayzıt</value>
+  </data>
+  <data name="AboutTagline" xml:space="preserve">
+    <value>3B Model Görüntüleyici ve Dönüştürücü</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Güzellik ve zarafet tanrıçasının adını taşır.</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Sürüm 1.0.0</value>
+  </data>
+  <data name="AboutCopyright" xml:space="preserve">
+    <value>© 2026 AnkA Interactive</value>
+  </data>
+  <data name="AboutSourceCode" xml:space="preserve">
+    <value>Kaynak Kodu</value>
+  </data>
+  <data name="AboutHomepage" xml:space="preserve">
+    <value>Ana Sayfa</value>
+  </data>
+
+  <!-- ===================== Conversion window (x:Uid) ===================== -->
+  <data name="ConvTitle.Text" xml:space="preserve">
+    <value>MODEL DÖNÜŞTÜR</value>
+  </data>
+  <data name="ConvCloseBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="ConvSourceLabel.Text" xml:space="preserve">
+    <value>KAYNAK</value>
+  </data>
+  <data name="ConvFormatLabel.Text" xml:space="preserve">
+    <value>DÖNÜŞTÜRÜLECEK BİÇİM</value>
+  </data>
+  <data name="ConvNameLabel.Text" xml:space="preserve">
+    <value>YENİ MODEL ADI</value>
+  </data>
+  <data name="ConvOutputLabel.Text" xml:space="preserve">
+    <value>ÇIKIŞ KLASÖRÜ</value>
+  </data>
+  <data name="ConvEmbedLabel.Text" xml:space="preserve">
+    <value>DOKULARI GÖM</value>
+  </data>
+  <data name="ConvEmbedToggle.OnContent" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="ConvEmbedToggle.OffContent" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="ConvBrowseBtn.Content" xml:space="preserve">
+    <value>Gözat</value>
+  </data>
+  <data name="ConvCancelBtn.Content" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="ConvConvertBtn.Content" xml:space="preserve">
+    <value>Dönüştür</value>
+  </data>
+  <data name="ConvBusyText.Text" xml:space="preserve">
+    <value>Dönüştürülüyor…</value>
+  </data>
+
+  <!-- ===================== Conversion (code messages) ===================== -->
+  <data name="ConvNameBatch" xml:space="preserve">
+    <value>(her dosya adını korur)</value>
+  </data>
+  <data name="ConvSourceCount" xml:space="preserve">
+    <value>{0} model</value>
+  </data>
+  <data name="ConvertNoModelTitle" xml:space="preserve">
+    <value>Dönüştür</value>
+  </data>
+  <data name="ConvertNoModelMessage" xml:space="preserve">
+    <value>Önce bir model açın, ardından başka bir biçime dönüştürün.</value>
+  </data>
+  <data name="ConvertInvalidTitle" xml:space="preserve">
+    <value>Eksik</value>
+  </data>
+  <data name="ConvertInvalidMessage" xml:space="preserve">
+    <value>Bir biçim, bir ad ve bir çıkış klasörü seçip yeniden deneyin.</value>
+  </data>
+  <data name="ConvertFailedTitle" xml:space="preserve">
+    <value>Dönüştürme başarısız</value>
+  </data>
+  <data name="ConvertFailedMessage" xml:space="preserve">
+    <value>Model seçilen biçime dönüştürülemedi.</value>
+  </data>
+  <data name="ConvertDoneTitle" xml:space="preserve">
+    <value>Dönüştürüldü</value>
+  </data>
+  <data name="ConvertDoneMessage" xml:space="preserve">
+    <value>Model dönüştürüldü.</value>
+  </data>
+  <data name="ConvertBatchDoneMessage" xml:space="preserve">
+    <value>{0} model dönüştürüldü.</value>
+  </data>
+  <data name="ConvertBatchPartialMessage" xml:space="preserve">
+    <value>{1} modelden {0} tanesi dönüştürüldü.</value>
+  </data>
+
+  <!-- ===================== Errors ===================== -->
+  <data name="OpenModelFailTitle" xml:space="preserve">
+    <value>Model açılamadı</value>
+  </data>
+  <data name="OpenModelFailMessage" xml:space="preserve">
+    <value>“{0}” okunamadı.
+
+Bozuk, boş veya biçiminin desteklenmeyen bir türü olabilir.</value>
+  </data>
+  <data name="OpenPickerFailTitle" xml:space="preserve">
+    <value>Dosya tarayıcısı açılamadı</value>
+  </data>
+  <data name="OpenPickerFailMessage" xml:space="preserve">
+    <value>Dosya seçici gösterilemedi. Lütfen tekrar deneyin.</value>
+  </data>
+  <data name="LinkFailTitle" xml:space="preserve">
+    <value>Bağlantı açılamadı</value>
+  </data>
+  <data name="LinkFailMessage" xml:space="preserve">
+    <value>Varsayılan tarayıcı başlatılamadı.</value>
+  </data>
+
+  <!-- ===================== Shell integration ===================== -->
+  <data name="ShellAppDescription" xml:space="preserve">
+    <value>3B model görüntüleyici ve dönüştürücü</value>
+  </data>
+  <data name="ShellConvertVerb" xml:space="preserve">
+    <value>Ayzıt ile Dönüştür</value>
+  </data>
+
+  <!-- ============ Viewport controls (on-viewport Direct2D menu) ============ -->
+  <data name="VpShowGrid" xml:space="preserve">
+    <value>Izgarayı Göster</value>
+  </data>
+  <data name="VpShowSkybox" xml:space="preserve">
+    <value>Gökyüzünü Göster</value>
+  </data>
+  <data name="VpPerspective" xml:space="preserve">
+    <value>Perspektif</value>
+  </data>
+  <data name="VpTop" xml:space="preserve">
+    <value>Üst</value>
+  </data>
+  <data name="VpBack" xml:space="preserve">
+    <value>Arka</value>
+  </data>
+  <data name="VpLeft" xml:space="preserve">
+    <value>Sol</value>
+  </data>
+  <data name="VpRight" xml:space="preserve">
+    <value>Sağ</value>
+  </data>
+  <data name="VpBottom" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="VpLit" xml:space="preserve">
+    <value>Işıklı</value>
+  </data>
+  <data name="VpUnlit" xml:space="preserve">
+    <value>Işıksız</value>
+  </data>
+  <data name="VpLightingOnly" xml:space="preserve">
+    <value>Yalnızca Işık</value>
+  </data>
+  <data name="VpSolid" xml:space="preserve">
+    <value>Katı</value>
+  </data>
+  <data name="VpWireframe" xml:space="preserve">
+    <value>Tel Kafes</value>
+  </data>
+  <data name="VpPoint" xml:space="preserve">
+    <value>Nokta</value>
+  </data>
+</root>

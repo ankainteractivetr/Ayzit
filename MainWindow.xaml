@@ -1,0 +1,552 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Ayzit.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Ayzit"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Ayzıt">
+
+    <!-- Two regions only: a pure-black VIEWPORT (the 3D stage) and the bottom
+         CONTROL PANEL. No title bar — just floating min/max/close over the
+         viewport, and a thin top strip for dragging the window. -->
+    <Grid x:Name="RootGrid" RequestedTheme="Dark" Background="#000000">
+        <Grid.Resources>
+
+        <!-- ═══ COLORS ══════════════════════════════════════════════════════════ -->
+        <Color x:Key="NightColor">#1A0A1E</Color>
+        <Color x:Key="PlumColor">#2E1230</Color>
+        <Color x:Key="RoseColor">#E8A6A0</Color>
+        <Color x:Key="RoseBrightColor">#F7C9C2</Color>
+        <Color x:Key="GoldColor">#E7C27A</Color>
+        <Color x:Key="GoldBrightColor">#FBE3A6</Color>
+        <Color x:Key="PearlColor">#F4E7EC</Color>
+        <Color x:Key="TextColor">#E0C6D2</Color>
+        <Color x:Key="DimColor">#9E7E92</Color>
+
+        <!-- ═══ BRUSHES (shared palette — also worn by the floating viewport chrome) ═
+             RoseBright / Dim are referenced by the min/max/close buttons that float
+             over the black viewport, so these stay put: the dark-blue panel repaint
+             below introduces its own Panel* tokens instead (the collapse pill now
+             wears those navy tokens too, matching the panel it controls). -->
+        <SolidColorBrush x:Key="RoseBrush"       Color="{StaticResource RoseColor}"/>
+        <SolidColorBrush x:Key="RoseBrightBrush" Color="{StaticResource RoseBrightColor}"/>
+        <SolidColorBrush x:Key="GoldBrush"       Color="{StaticResource GoldColor}"/>
+        <SolidColorBrush x:Key="PearlBrush"      Color="{StaticResource PearlColor}"/>
+        <SolidColorBrush x:Key="TextBrush"       Color="{StaticResource TextColor}"/>
+        <SolidColorBrush x:Key="DimBrush"        Color="{StaticResource DimColor}"/>
+
+        <!-- ═══ DARK-BLUE CONTROL-PANEL PALETTE ("Gece Mavisi" — midnight navy + ice cyan) ═
+             Scoped to the bottom control panel ONLY. The viewport stays pure black and
+             its floating chrome keeps the rose-gold-on-black brushes above. These Panel*
+             tokens paint just the panel a deep midnight navy with light ice text and an
+             icy-cyan accent — every text/surface pairing WCAG-verified (body >=4.5:1,
+             UI/borders >=3:1, composited over the real backdrop). -->
+        <!-- Surfaces: base → raised transport cluster → recessed timeline well -->
+        <Color x:Key="PanelSurfaceColor">#0E1726</Color>
+        <Color x:Key="PanelSurfaceRaisedColor">#162338</Color>
+        <Color x:Key="PanelComboActiveColor">#1E3050</Color>
+        <SolidColorBrush x:Key="PanelSurfaceBrush"       Color="{StaticResource PanelSurfaceColor}"/>
+        <SolidColorBrush x:Key="PanelSurfaceRaisedBrush" Color="{StaticResource PanelSurfaceRaisedColor}"/>
+        <SolidColorBrush x:Key="PanelSurfaceSunkBrush"   Color="#070D1A"/>
+        <!-- Ink: primary ice → muted steel-blue → icy-cyan accent / pressed glyph -->
+        <Color x:Key="PanelTextColor">#E6EEF8</Color>
+        <Color x:Key="PanelTextDimColor">#9DB2CC</Color>
+        <Color x:Key="PanelAccentColor">#5FD0E6</Color>
+        <SolidColorBrush x:Key="PanelTextBrush"       Color="{StaticResource PanelTextColor}"/>
+        <SolidColorBrush x:Key="PanelTextDimBrush"    Color="{StaticResource PanelTextDimColor}"/>
+        <SolidColorBrush x:Key="PanelAccentBrush"     Color="{StaticResource PanelAccentColor}"/>
+        <SolidColorBrush x:Key="PanelAccentDeepBrush" Color="#A9E3F0"/>
+        <SolidColorBrush x:Key="PanelOnAccentBrush"   Color="#F2FBFF"/>
+        <!-- Gold kept as the speed-combo's lone warm note — navy + gold reads jewel-like -->
+        <Color x:Key="PanelGoldColor">#E3B873</Color>
+        <Color x:Key="PanelGoldBrightColor">#F2CE8E</Color>
+        <!-- Borders: quiet resting rim → strong cool boundary → opaque viewport seam
+             (the one line that must read on BOTH the black viewport and the navy panel) -->
+        <SolidColorBrush x:Key="PanelHairlineBrush"       Color="#96A6C8E0"/>
+        <SolidColorBrush x:Key="PanelHairlineStrongBrush" Color="#B0C2E0FF"/>
+        <SolidColorBrush x:Key="PanelTopHairlineBrush"    Color="#FF5C7FAE"/>
+
+        <!-- Toolbar button backgrounds: translucent cool raises over the navy; pressed =
+             neutral darken; Play-active = a confident saturated azure fill. -->
+        <LinearGradientBrush x:Key="TbtnNormalBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#26BBD4F0" Offset="0"/>
+            <GradientStop Color="#14A9C8E8" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="TbtnHoverBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#40A6CCEE" Offset="0"/>
+            <GradientStop Color="#2E9BC0E8" Offset="1"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="PanelBtnPressedBg" Color="#40000000"/>
+        <LinearGradientBrush x:Key="TbtnRoseActiveBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#2A6FC8" Offset="0"/>
+            <GradientStop Color="#1B57A6" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- ═══ CORNER RADIUS ════════════════════════════════════════════════════ -->
+        <CornerRadius x:Key="BtnRadius">9</CornerRadius>
+        <CornerRadius x:Key="PanelRadius">12</CornerRadius>
+
+        <!-- ═══ STYLE: Panel collapse handle (small pill) ═══════════════════════
+             Wears the bottom panel's navy "Gece Mavisi" palette so the pill reads as
+             part of the panel it controls — a deep-navy fill (still dark enough to sit
+             on the black viewport) rimmed and lit in icy cyan. -->
+        <Style x:Key="HandleBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="54"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Background" Value="#CC0E1726"/>
+            <Setter Property="Foreground" Value="{StaticResource PanelTextDimBrush}"/>
+            <Setter Property="BorderBrush" Value="#665FD0E6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.BackgroundTransition><BrushTransition Duration="0:0:0.14"/></Border.BackgroundTransition>
+                            <ContentPresenter x:Name="CP"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Foreground="{TemplateBinding Foreground}"/>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="#E6162338"/>
+                                            <Setter Target="Root.BorderBrush" Value="#B05FD0E6"/>
+                                            <Setter Target="CP.Foreground" Value="{StaticResource PanelAccentBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{StaticResource PanelBtnPressedBg}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══ STYLE: Viewport open / drop target ═══════════════════════════════ -->
+        <Style x:Key="OpenTargetStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#2EE8A6A0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="44,30"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.BackgroundTransition><BrushTransition Duration="0:0:0.18"/></Border.BackgroundTransition>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="#10E8A6A0"/>
+                                            <Setter Target="Root.BorderBrush" Value="#80E8A6A0"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="#1A000000"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══ STYLE: Toolbar Button (quiet, rose hover) ═══════════════════════ -->
+        <Style x:Key="TbtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource TbtnNormalBg}"/>
+            <Setter Property="Foreground" Value="{StaticResource PanelTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PanelHairlineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{StaticResource BtnRadius}"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.BackgroundTransition><BrushTransition Duration="0:0:0.16"/></Border.BackgroundTransition>
+                            <ContentPresenter x:Name="CP"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Foreground="{TemplateBinding Foreground}"/>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{StaticResource TbtnHoverBg}"/>
+                                            <Setter Target="Root.BorderBrush" Value="{StaticResource PanelHairlineStrongBrush}"/>
+                                            <Setter Target="CP.Foreground" Value="{StaticResource PanelAccentBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{StaticResource PanelBtnPressedBg}"/>
+                                            <Setter Target="CP.Foreground" Value="{StaticResource PanelAccentDeepBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ═══ STYLE: Compact transport button ══════════════════════════════════ -->
+        <Style x:Key="TransportBtnStyle" TargetType="Button" BasedOn="{StaticResource TbtnStyle}">
+            <Setter Property="MinWidth" Value="46"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Foreground" Value="{StaticResource PanelTextDimBrush}"/>
+        </Style>
+
+        <!-- ═══ STYLE: Play / pause toggle (rose active) — one CommonStates group ═ -->
+        <Style x:Key="PlayToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{StaticResource TbtnNormalBg}"/>
+            <Setter Property="Foreground" Value="{StaticResource PanelAccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PanelHairlineStrongBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{StaticResource BtnRadius}"/>
+            <Setter Property="MinWidth" Value="60"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <Border.BackgroundTransition><BrushTransition Duration="0:0:0.16"/></Border.BackgroundTransition>
+                            <ContentPresenter x:Name="CP"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Foreground="{TemplateBinding Foreground}"/>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{StaticResource TbtnHoverBg}"/>
+                                            <Setter Target="Root.BorderBrush" Value="{StaticResource PanelHairlineStrongBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{StaticResource PanelBtnPressedBg}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{StaticResource TbtnRoseActiveBg}"/>
+                                            <Setter Target="Root.BorderBrush" Value="{StaticResource PanelHairlineStrongBrush}"/>
+                                            <Setter Target="CP.Foreground" Value="{StaticResource PanelOnAccentBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="CheckedPointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="{StaticResource TbtnRoseActiveBg}"/>
+                                            <Setter Target="Root.BorderBrush" Value="{StaticResource PanelHairlineStrongBrush}"/>
+                                            <Setter Target="CP.Foreground" Value="{StaticResource PanelOnAccentBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="CheckedPressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Root.Background" Value="#16498F"/>
+                                            <Setter Target="Root.BorderBrush" Value="{StaticResource PanelHairlineStrongBrush}"/>
+                                            <Setter Target="CP.Foreground" Value="{StaticResource PanelOnAccentBrush}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>                          <!-- Viewport -->
+            <RowDefinition x:Name="ToolbarRow" Height="Auto"/>   <!-- Control panel (collapsible) -->
+        </Grid.RowDefinitions>
+
+        <!-- ═══ VIEWPORT (pure black 3D stage) ══════════════════════════════════ -->
+        <Grid x:Name="ViewportRoot" Grid.Row="0">
+
+            <!-- Neutral studio-gray backdrop shown until the Direct3D 12 surface is brought
+                 up; matches the HUD's empty-viewport fill (OAyzitHudSource k_emptyBg) so the
+                 no-model viewport reads as one consistent light gray from the first frame. -->
+            <Border x:Name="ViewportBorder" Background="#9EA3AB"/>
+
+            <!-- The Direct3D 12 render surface, layered over the black
+                 ViewportBorder above. SwapChainPanel takes no Background (XAML
+                 forbids it — setting one is a fatal parse error); the swap
+                 chain's own clear color fills it, and it hit-tests its composed
+                 content for orbit / dolly input. -->
+            <SwapChainPanel x:Name="ViewportPanel"/>
+
+            <!-- Empty state: a quiet rosette with a breathing gem, doubling as the
+                 click-to-open / drop target. Hidden once a model is loaded. -->
+            <Button x:Name="OpenTarget" x:Uid="OpenTarget" Style="{StaticResource OpenTargetStyle}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Click="OnOpenModelClick" ToolTipService.ToolTip="Open a 3D model">
+                <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Spacing="10">
+                    <Canvas Width="56" Height="56" HorizontalAlignment="Center">
+                        <Ellipse Width="56" Height="56" Canvas.Left="0" Canvas.Top="0"
+                                 Stroke="#E8A6A0" StrokeThickness="1.4" Opacity="0.85" Fill="Transparent"/>
+                        <Ellipse Width="40" Height="40" Canvas.Left="8" Canvas.Top="8"
+                                 Stroke="#E7C27A" StrokeThickness="0.9" Opacity="0.5" Fill="Transparent"/>
+                        <Path Data="M28 7 L32 24 L49 28 L32 32 L28 49 L24 32 L7 28 L24 24 Z"
+                              Stroke="#F7C9C2" StrokeThickness="1.5" StrokeLineJoin="Round" Fill="#1AF7C9C2"/>
+                        <Ellipse x:Name="EmblemHalo" Width="16" Height="16" Canvas.Left="20" Canvas.Top="20" Fill="#33F7C9C2"/>
+                        <Ellipse x:Name="EmblemCore" Width="9" Height="9" Canvas.Left="23.5" Canvas.Top="23.5"
+                                 Fill="#FBE3A6" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="EmblemCoreScale"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Canvas>
+                    <!-- Dark ink so the prompt reads on the light-gray empty-viewport backdrop. -->
+                    <TextBlock x:Uid="EmptyStateTitle" Text="Drag a 3D model here"
+                               FontFamily="Georgia" FontSize="16" CharacterSpacing="110"
+                               Foreground="#2E2733" HorizontalAlignment="Center"/>
+                    <TextBlock x:Uid="EmptyStateHint" Text="or click to browse"
+                               FontFamily="Segoe UI" FontSize="12" CharacterSpacing="50"
+                               Foreground="#574F5E" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <!-- Window drag strip (top of the viewport). The rightmost ~116 DIP are left
+                 uncovered so pointer events there reach the SwapChainPanel, where the
+                 Direct2D-rendered min/max/close buttons are hit-tested (no XAML caption). -->
+            <Border x:Name="TitleBarDragArea"
+                    Height="40" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                    Margin="0,0,116,0"
+                    Background="Transparent" IsHitTestVisible="True"/>
+
+            <!-- Collapse / expand the bottom panel for a near-fullscreen viewport -->
+            <Button x:Name="PanelToggle" x:Uid="PanelToggle" Style="{StaticResource HandleBtnStyle}"
+                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                    Click="OnTogglePanelClick" ToolTipService.ToolTip="Collapse / expand panel">
+                <FontIcon x:Name="PanelToggleIcon" Glyph="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                          RenderTransformOrigin="0.5,0.5">
+                    <FontIcon.RenderTransform>
+                        <RotateTransform x:Name="PanelToggleRotate"/>
+                    </FontIcon.RenderTransform>
+                </FontIcon>
+            </Button>
+        </Grid>
+
+        <!-- ═══ CONTROL PANEL ═══════════════════════════════════════════════════ -->
+        <Grid x:Name="ToolbarGrid" Grid.Row="1" Height="108" Background="{StaticResource PanelSurfaceBrush}"
+              BorderBrush="{StaticResource PanelTopHairlineBrush}" BorderThickness="0,1,0,0">
+
+            <Grid Margin="16,0,16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT: INFO + CONVERT -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button x:Uid="OpenBtn" Style="{StaticResource TbtnStyle}" Click="OnOpenModelClick" MinWidth="74" ToolTipService.ToolTip="Open a 3D model">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Spacing="3">
+                            <FontIcon Glyph="&#xED25;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                            <TextBlock x:Uid="OpenBtnLabel" Text="OPEN" FontSize="10" CharacterSpacing="120" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Uid="ConvertBtn" Style="{StaticResource TbtnStyle}" Click="OnConvertClick" MinWidth="74" ToolTipService.ToolTip="Convert model">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Spacing="3">
+                            <FontIcon Glyph="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                            <TextBlock x:Uid="ConvertBtnLabel" Text="CONVERT" FontSize="10" CharacterSpacing="120" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- CENTER: animation transport. The cluster lives inside a ContentControl
+                     (a Control, so it has IsEnabled) whose disabled state grays the whole
+                     subtree when the loaded model ships no animation. -->
+                <ContentControl x:Name="TransportPanel" Grid.Column="1" IsTabStop="False"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border Background="{StaticResource PanelSurfaceRaisedBrush}"
+                        BorderBrush="{StaticResource PanelHairlineStrongBrush}" BorderThickness="1"
+                        CornerRadius="{StaticResource PanelRadius}"
+                        MaxWidth="640" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Padding="14,9" Margin="14,0">
+                    <Border.Resources>
+                        <!-- One shared height for the whole Row-1 cluster so the two
+                             combos and the timeline canvas line up exactly: WinUI's
+                             default ComboBox sits at ComboBoxMinHeight (32), which is
+                             4 px shorter than the timeline — this single token retires
+                             that mismatch (and stays the lone place to retune it). -->
+                        <x:Double x:Key="TransportRowHeight">36</x:Double>
+
+                        <SolidColorBrush x:Key="ComboBoxBackground" Color="{StaticResource PanelSurfaceRaisedColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="{StaticResource PanelComboActiveColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="{StaticResource PanelComboActiveColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="{StaticResource PanelComboActiveColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#A6A6C8E0"/>
+                        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#B0B6D8E8"/>
+                        <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#B0B6D8E8"/>
+                        <SolidColorBrush x:Key="ComboBoxForeground" Color="{StaticResource PanelTextColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="{StaticResource PanelAccentColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="{StaticResource PanelAccentColor}"/>
+
+                        <!-- Open-state dropdown popup + the chevron glyph: the floating list
+                             wears the panel's deep navy with the icy-cyan accent, instead of
+                             WinUI's default gray popup / blue selection (the speed combo
+                             re-tints these to gold in its own Resources below). -->
+                        <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{StaticResource PanelSurfaceColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxDropDownForeground" Color="{StaticResource PanelTextColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#B0C2E0FF"/>
+                        <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="{StaticResource PanelTextDimColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundPointerOver" Color="{StaticResource PanelAccentColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundPressed" Color="#A9E3F0"/>
+
+                        <!-- Popup items: transparent over the navy popup, navy-active fill on
+                             hover / selection, cyan ink on hover, and a cyan selection pill. -->
+                        <SolidColorBrush x:Key="ComboBoxItemBackground" Color="Transparent"/>
+                        <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="{StaticResource PanelComboActiveColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemBackgroundPressed" Color="{StaticResource PanelSurfaceRaisedColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="{StaticResource PanelComboActiveColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#26426A"/>
+                        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="{StaticResource PanelSurfaceRaisedColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemForeground" Color="{StaticResource PanelTextColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="{StaticResource PanelAccentColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemForegroundPressed" Color="{StaticResource PanelAccentColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="{StaticResource PanelTextColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="{StaticResource PanelAccentColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="{StaticResource PanelAccentColor}"/>
+                        <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="{StaticResource PanelAccentColor}"/>
+                    </Border.Resources>
+
+                    <StackPanel Orientation="Vertical" Spacing="10">
+
+                        <!-- Row 1: a centered cluster — animation · speed · progress -->
+                        <StackPanel Orientation="Horizontal" Spacing="10"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <!-- The combo grows with the clip name up to MaxWidth, then the
+                                 item template ellipsizes it so a long rig name (e.g.
+                                 "rig_lastbody|TailAttack") never overflows; the full name
+                                 stays available on hover. HorizontalContentAlignment=Stretch
+                                 is what lets the selected-item text actually trim. -->
+                            <ComboBox x:Name="AnimationCombo" x:Uid="AnimationCombo"
+                                      MinWidth="168" MaxWidth="208" CornerRadius="7"
+                                      Height="{StaticResource TransportRowHeight}"
+                                      HorizontalContentAlignment="Stretch"
+                                      SelectionChanged="OnAnimationSelectionChanged"
+                                      ToolTipService.ToolTip="Current animation">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
+                                                   ToolTipService.ToolTip="{Binding}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <ComboBox x:Name="SpeedCombo" x:Uid="SpeedCombo" MinWidth="84" CornerRadius="7"
+                                      Height="{StaticResource TransportRowHeight}"
+                                      SelectionChanged="OnSpeedSelectionChanged"
+                                      ToolTipService.ToolTip="Playback speed">
+                                <ComboBox.Resources>
+                                    <SolidColorBrush x:Key="ComboBoxForeground" Color="{StaticResource PanelGoldColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="{StaticResource PanelGoldBrightColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="{StaticResource PanelGoldBrightColor}"/>
+                                    <!-- Keep the gold note through the popup too: gold ink on the
+                                         current/hovered speed and a gold selection pill. -->
+                                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundPointerOver" Color="{StaticResource PanelGoldBrightColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="{StaticResource PanelGoldBrightColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxItemForegroundPressed" Color="{StaticResource PanelGoldBrightColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="{StaticResource PanelGoldColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="{StaticResource PanelGoldBrightColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="{StaticResource PanelGoldBrightColor}"/>
+                                    <SolidColorBrush x:Key="ComboBoxItemPillFillBrush" Color="{StaticResource PanelGoldColor}"/>
+                                </ComboBox.Resources>
+                            </ComboBox>
+
+                            <!-- UE5-style animation timeline: a frame ruler with a
+                                 scrubbable playhead, painted by anka::GUI::Transport::
+                                 OTimelineView onto this canvas (it fills the surface
+                                 itself, so the host stays a bare, sized Canvas). -->
+                            <Canvas x:Name="TimelineCanvas" Width="288" Height="{StaticResource TransportRowHeight}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                            <Button x:Uid="PrevAnimBtn" Style="{StaticResource TransportBtnStyle}" Click="OnPrevAnimationClick" ToolTipService.ToolTip="Previous animation">
+                                <FontIcon Glyph="&#xE892;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+                            </Button>
+                            <Button x:Name="RewindBtn" x:Uid="RewindBtn" Style="{StaticResource TransportBtnStyle}" ToolTipService.ToolTip="Hold to rewind (2×)">
+                                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                                    <TextBlock Text="2×" FontSize="11"/>
+                                </StackPanel>
+                            </Button>
+                            <ToggleButton x:Name="PlayPauseBtn" x:Uid="PlayPauseBtn" Style="{StaticResource PlayToggleStyle}" Click="OnPlayPauseClick" ToolTipService.ToolTip="Play / Pause">
+                                <FontIcon x:Name="PlayPauseIcon" Glyph="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="15"/>
+                            </ToggleButton>
+                            <Button x:Name="ForwardBtn" x:Uid="ForwardBtn" Style="{StaticResource TransportBtnStyle}" ToolTipService.ToolTip="Hold to fast-forward (2×)">
+                                <StackPanel Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                                    <TextBlock Text="2×" FontSize="11"/>
+                                    <FontIcon Glyph="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Uid="NextAnimBtn" Style="{StaticResource TransportBtnStyle}" Click="OnNextAnimationClick" ToolTipService.ToolTip="Next animation">
+                                <FontIcon Glyph="&#xE893;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                </ContentControl>
+
+                <!-- RIGHT: OPTIONS + ABOUT -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button x:Uid="OptionsBtn" Style="{StaticResource TbtnStyle}" Click="OnOptionsClick" MinWidth="74" ToolTipService.ToolTip="Options">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Spacing="3">
+                            <FontIcon Glyph="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                            <TextBlock x:Uid="OptionsBtnLabel" Text="OPTIONS" FontSize="10" CharacterSpacing="120" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Uid="AboutBtn" Style="{StaticResource TbtnStyle}" Click="OnAboutClick" MinWidth="74" ToolTipService.ToolTip="About Ayzıt">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Spacing="3">
+                            <FontIcon Glyph="&#xE897;" FontFamily="Segoe MDL2 Assets" FontSize="16"/>
+                            <TextBlock x:Uid="AboutBtnLabel" Text="ABOUT" FontSize="10" CharacterSpacing="120" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

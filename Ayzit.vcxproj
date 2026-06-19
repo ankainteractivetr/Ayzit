@@ -1,0 +1,703 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.props" Condition="Exists('packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.props')" />
+  <Import Project="packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.props')" />
+  <Import Project="packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.props" Condition="Exists('packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.props')" />
+  <Import Project="packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.props" Condition="Exists('packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.props')" />
+  <Import Project="packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.props" Condition="Exists('packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.props')" />
+  <Import Project="packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.props" Condition="Exists('packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.props')" />
+  <Import Project="packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.props" Condition="Exists('packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.props')" />
+  <Import Project="packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.props" Condition="Exists('packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.props')" />
+  <Import Project="packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.props" Condition="Exists('packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.props')" />
+  <Import Project="packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.props" Condition="Exists('packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.props')" />
+  <PropertyGroup Label="Globals">
+    <CppWinRTOptimized>true</CppWinRTOptimized>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+    <MinimalCoreWin>true</MinimalCoreWin>
+    <ProjectGuid>{0d006688-7884-4971-b561-7aaa0d50ef94}</ProjectGuid>
+    <ProjectName>Ayzit</ProjectName>
+    <RootNamespace>Ayzit</RootNamespace>
+    <!--
+      $(TargetName) should be same as $(RootNamespace) so that the produced binaries (.exe/.pri/etc.)
+      have a name that matches the .winmd
+    -->
+    <TargetName>$(RootNamespace)</TargetName>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <MinimumVisualStudioVersion>16.0</MinimumVisualStudioVersion>
+    <AppContainerApplication>false</AppContainerApplication>
+    <AppxPackage>false</AppxPackage>
+    <ApplicationType>Windows Store</ApplicationType>
+    <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformMinVersion>10.0.17763.0</WindowsTargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Run UNPACKAGED (no MSIX identity): a plain Win32 .exe. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Self-contained: bundle the Windows App SDK runtime DLLs next to Ayzit.exe
+         so the app runs on a clean machine with no separate runtime install. -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Only WinUI + the core runtime are referenced (the AI/ML/Widgets modules
+         are unused), so opt out of the meta-package's transitive verifier. -->
+    <WindowsAppSDKVerifyTransitiveDependencies>false</WindowsAppSDKVerifyTransitiveDependencies>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <!-- x64 only: bundled FreeImage / Assimp import libs are x64, so x86/ARM64
+       cannot link. Keeping only x64 means every selectable build yields an .exe. -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' &gt;= '18.0'">v145</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' &lt; '18.0'">v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <DesktopCompatible>true</DesktopCompatible>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>$(IntDir)pch.pch</PrecompiledHeaderOutputFile>
+      <WarningLevel>Level4</WarningLevel>
+      <LanguageStandard Condition="'$(VisualStudioVersion)' &gt;= '18.0'">stdcpp20</LanguageStandard>
+      <LanguageStandard Condition="'$(VisualStudioVersion)' &lt; '18.0'">stdcpp17</LanguageStandard>
+      <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
+      <!-- FreeImage (texture decode) + Assimp (model import) header paths + the
+           project root so `framework/...` includes resolve. Assimp headers are
+           included as <assimp/...>, so the include dir is libs\Assimp\include.
+           (Direct2D/DWrite/WIC headers ship with the Windows SDK.) -->
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)libs\FreeImage;$(ProjectDir)libs\Assimp\include;$(IntDir)CompiledShaders;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <!-- FreeImage + Assimp import-lib dirs + framework link libraries
+           (FreeImage, Assimp, and the Direct2D stack from the Windows SDK). -->
+      <AdditionalLibraryDirectories>$(ProjectDir)libs\FreeImage;$(ProjectDir)libs\Assimp;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>FreeImage.lib;assimp-vc145-mt.lib;d2d1.lib;d3d11.lib;dwrite.lib;windowscodecs.lib;d3d12.lib;dxgi.lib;d3dcompiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <!-- HLSL is compiled by FxCompile into embedded byte-array headers under
+         $(IntDir)CompiledShaders (on the include path above), variable g_<file>,
+         so O3DRenderer.cpp #includes the bytecode and nothing is compiled or
+         shipped at runtime. Shader Model 5.1 — Direct3D 12's native FXC target. -->
+    <FxCompile>
+      <ShaderModel>5.1</ShaderModel>
+      <HeaderFileOutput>$(IntDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
+      <VariableName>g_%(Filename)</VariableName>
+      <!-- Header only: no .cso blob to be swept into the app's resource index. -->
+      <ObjectFileOutput />
+    </FxCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <!-- Keep the 80+ MB .pdb for crash symbolication, but OUT of the deploy
+           folder ($(OutDir) = x64\Release\Ayzit) so the installer never ships it.
+           The EnsureSymbolsDir target below creates x64\Release\Symbols first
+           (the linker will not). Mirrors Talay's installer layout. -->
+      <ProgramDatabaseFile>$(OutDir)..\Symbols\$(TargetName).pdb</ProgramDatabaseFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup Condition="'$(WindowsPackageType)'!='None' and Exists('Package.appxmanifest')">
+    <AppxManifest Include="Package.appxmanifest">
+      <SubType>Designer</SubType>
+    </AppxManifest>
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="app.manifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="App.xaml.h">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="MainWindow.xaml.h">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="ConversionWindow.xaml.h">
+      <DependentUpon>ConversionWindow.xaml</DependentUpon>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="ConversionWindow.xaml" />
+    <Page Include="Styles\Theme.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\GBufferVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>VSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\GBufferPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\ShadowVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>VSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\FullscreenVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>VSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\LightingPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\TonemapResolvePS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\BloomBrightPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\BloomBlurPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\SsaoPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\SsaoBlurPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\IblSkyPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\IblIrradiancePS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\SkyboxPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="framework\Graphics\Renderer\Shaders\GridPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <None Include="framework\Graphics\Renderer\Shaders\IblShared.hlsli" />
+    <!-- Shared includes only — not entry points, so not compiled directly. -->
+    <None Include="framework\Graphics\Renderer\Shaders\GBufferShared.hlsli" />
+    <None Include="framework\Graphics\Renderer\Shaders\PbrShared.hlsli" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="App.xaml.cpp">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="MainWindow.xaml.cpp">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="ConversionWindow.xaml.cpp">
+      <DependentUpon>ConversionWindow.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="framework\Core\Error\ExceptionHandler\IExceptionHandler.hpp" />
+    <ClInclude Include="framework\Core\Error\ExceptionHandler\OExceptionHandler.hpp" />
+    <ClInclude Include="framework\Core\Error\Exception\IException.hpp" />
+    <ClInclude Include="framework\Core\Error\Exception\OException.hpp" />
+    <ClInclude Include="framework\Core\IO\FilePicker\IFilePicker.hpp" />
+    <ClInclude Include="framework\Core\IO\FilePicker\OFilePicker.hpp" />
+    <ClInclude Include="framework\GUI\Dialog\DialogRequest.hpp" />
+    <ClInclude Include="framework\GUI\Dialog\IDialogService.hpp" />
+    <ClInclude Include="framework\GUI\Dialog\ODialogService.hpp" />
+    <ClInclude Include="framework\GUI\DragDrop\IFileDropTarget.hpp" />
+    <ClInclude Include="framework\GUI\DragDrop\OFileDropTarget.hpp" />
+    <ClInclude Include="framework\GUI\Menu\IMenuFactory.hpp" />
+    <ClInclude Include="framework\GUI\Menu\MenuCommand.hpp" />
+    <ClInclude Include="framework\GUI\Menu\OMenuFactory.hpp" />
+    <ClInclude Include="framework\GUI\Presentation\IImagePresenter.hpp" />
+    <ClInclude Include="framework\GUI\Presentation\OImagePresenter.hpp" />
+    <ClInclude Include="framework\GUI\Viewport\Extent.hpp" />
+    <ClInclude Include="framework\GUI\Viewport\IFramingPolicy.hpp" />
+    <ClInclude Include="framework\GUI\Viewport\IImageViewport.hpp" />
+    <ClInclude Include="framework\GUI\Viewport\OFitOrNativeFraming.hpp" />
+    <ClInclude Include="framework\GUI\Viewport\OImageViewport.hpp" />
+    <ClInclude Include="framework\GUI\Viewport\PanBounds.hpp" />
+    <ClInclude Include="framework\GUI\Cursor\CursorShape.hpp" />
+    <ClInclude Include="framework\GUI\Cursor\ICursorRule.hpp" />
+    <ClInclude Include="framework\GUI\Cursor\OClickableCursorRule.hpp" />
+    <ClInclude Include="framework\GUI\Cursor\OViewportDragCursorRule.hpp" />
+    <ClInclude Include="framework\GUI\Cursor\OSurfaceCursorRule.hpp" />
+    <ClInclude Include="framework\GUI\Cursor\IHoverCursorController.hpp" />
+    <ClInclude Include="framework\GUI\Cursor\OHoverCursorController.hpp" />
+    <ClInclude Include="framework\Core\IO\File\IFile.hpp" />
+    <ClInclude Include="framework\Core\IO\File\IIniFile.hpp" />
+    <ClInclude Include="framework\Core\IO\File\ITextFile.hpp" />
+    <ClInclude Include="framework\Core\IO\File\OFile.hpp" />
+    <ClInclude Include="framework\Core\IO\File\OIniFile.hpp" />
+    <ClInclude Include="framework\Core\IO\File\OTextFile.hpp" />
+    <ClInclude Include="framework\Core\IO\Folder\KnownFolders.hpp" />
+    <ClInclude Include="framework\Core\Object\IObject.hpp" />
+    <ClInclude Include="framework\Core\Object\ObjectIdentity.hpp" />
+    <ClInclude Include="framework\Core\Object\OObject.hpp" />
+    <ClInclude Include="framework\Graphics\Surface.hpp" />
+    <ClInclude Include="framework\Graphics\Resource\IGraphicsResourceKeeper.hpp" />
+    <ClInclude Include="framework\Graphics\Resource\OGraphicsResourceKeeper.hpp" />
+    <ClInclude Include="framework\Graphics\Bitmap\IBitmapFactory.hpp" />
+    <ClInclude Include="framework\Graphics\Bitmap\OBitmapFactory.hpp" />
+    <ClInclude Include="framework\Graphics\Bitmap\ISurfaceBitmap.hpp" />
+    <ClInclude Include="framework\Graphics\Bitmap\OStillBitmap.hpp" />
+    <ClInclude Include="framework\Graphics\Bitmap\OContinuousBitmap.hpp" />
+    <ClInclude Include="framework\Graphics\Bitmap\ISurfaceBitmapFactory.hpp" />
+    <ClInclude Include="framework\Graphics\Bitmap\OSurfaceBitmapFactory.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\IRenderer.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\I2DRenderer.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\O2DRenderer.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\I3DRenderer.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\O3DRenderer.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\RenderView.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\RenderTargets.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\OIblBaker.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\LightSet.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\IRenderPass.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\OPassContext.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\ORenderPassChain.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OGBufferPass.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OSsaoPass.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OLightingPass.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OSkyboxPass.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OGridPass.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OBloomPass.hpp" />
+    <ClInclude Include="framework\Graphics\Renderer\Passes\OTonemapResolvePass.hpp" />
+    <ClInclude Include="framework\Graphics\D3D12\D3D12Common.hpp" />
+    <ClInclude Include="framework\Graphics\D3D12\OD3D12Context.hpp" />
+    <ClInclude Include="framework\Graphics\D3D12\ORootSigBuilder.hpp" />
+    <ClInclude Include="framework\Graphics\D3D12\OPsoBuilder.hpp" />
+    <ClInclude Include="framework\Graphics\D3D12\ORenderTarget.hpp" />
+    <ClInclude Include="framework\Graphics\D3D12\ORenderTargetPool.hpp" />
+    <ClInclude Include="framework\Graphics\D3D12\OFrameDescriptorRing.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\IHudSource.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\OD3D11On12Bridge.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\ICompositor.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\OD2DCompositor.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\OFrameMailbox.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\OSharedFrameRing.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\ORenderWorker.hpp" />
+    <ClInclude Include="framework\Graphics\Camera\ICamera.hpp" />
+    <ClInclude Include="framework\Graphics\Camera\IOrbitCamera.hpp" />
+    <ClInclude Include="framework\Graphics\Camera\IFlyCamera.hpp" />
+    <ClInclude Include="framework\Graphics\Camera\OOrbitCamera.hpp" />
+    <ClInclude Include="framework\Graphics\Camera\OFlyCamera.hpp" />
+    <ClInclude Include="framework\Graphics\Overlay\OAxisGizmo.hpp" />
+    <ClInclude Include="framework\Graphics\Overlay\OCaptionButtons.hpp" />
+    <ClInclude Include="framework\Graphics\Overlay\OViewportControls.hpp" />
+    <ClInclude Include="framework\Graphics\Image\DecodedImage.hpp" />
+    <ClInclude Include="framework\Graphics\Image\ImageFrame.hpp" />
+    <ClInclude Include="framework\Graphics\Image\ImageSequence.hpp" />
+    <ClInclude Include="framework\Graphics\Image\IImageDecoder.hpp" />
+    <ClInclude Include="framework\Graphics\Image\OWicImageDecoder.hpp" />
+    <ClInclude Include="framework\Graphics\Image\OFreeImageDecoder.hpp" />
+    <ClInclude Include="framework\Graphics\Image\IImageEncoder.hpp" />
+    <ClInclude Include="framework\Graphics\Image\OFreeImageEncoder.hpp" />
+    <ClInclude Include="framework\Graphics\Image\IImageThumbnailer.hpp" />
+    <ClInclude Include="framework\Graphics\Image\OWicImageThumbnailer.hpp" />
+    <ClInclude Include="framework\Graphics\Image\IImageFileReader.hpp" />
+    <ClInclude Include="framework\Graphics\Image\OImageFileReader.hpp" />
+    <ClInclude Include="framework\Graphics\Image\ImageMetadata.hpp" />
+    <ClInclude Include="framework\Graphics\Image\ImageInfoText.hpp" />
+    <ClInclude Include="framework\Graphics\Image\IImageMetadataReader.hpp" />
+    <ClInclude Include="framework\Graphics\Image\OImageMetadataReader.hpp" />
+    <ClInclude Include="framework\Graphics\Print\PrintRequest.hpp" />
+    <ClInclude Include="framework\Graphics\Print\PageFitting.hpp" />
+    <ClInclude Include="framework\Graphics\Print\IImagePrinter.hpp" />
+    <ClInclude Include="framework\Graphics\Print\OImagePrinter.hpp" />
+    <ClInclude Include="framework\System\Windows\windows.hpp" />
+    <ClInclude Include="framework\System\Time\UnixTime.hpp" />
+    <ClInclude Include="framework\System\Time\OFrameRateCounter.hpp" />
+    <ClInclude Include="framework\System\Time\OHighResolutionTimerScope.hpp" />
+    <ClInclude Include="framework\System\Process\ExecutablePath.hpp" />
+    <ClInclude Include="framework\Core\Settings\IProgramSettings.hpp" />
+    <ClInclude Include="framework\Core\Settings\OProgramSettings.hpp" />
+    <ClInclude Include="framework\Core\Localization\ILocalizationService.hpp" />
+    <ClInclude Include="framework\Core\Localization\OLocalizationService.hpp" />
+    <ClInclude Include="framework\System\Clipboard\IImageClipboard.hpp" />
+    <ClInclude Include="framework\System\Clipboard\OImageClipboard.hpp" />
+    <ClInclude Include="framework\System\Shell\ILinkOpener.hpp" />
+    <ClInclude Include="framework\System\Shell\OLinkOpener.hpp" />
+    <ClInclude Include="framework\System\Shell\IShellRegistrar.hpp" />
+    <ClInclude Include="framework\System\Shell\OShellRegistrar.hpp" />
+    <ClInclude Include="framework\System\Window\WindowIcon.hpp" />
+    <ClInclude Include="framework\System\Window\WindowPlacement.hpp" />
+    <ClInclude Include="framework\System\Input\OFreeLookInput.hpp" />
+    <ClInclude Include="framework\System\Instance\IInstanceChannel.hpp" />
+    <ClInclude Include="framework\System\Instance\OInstanceChannel.hpp" />
+    <ClInclude Include="framework\GUI\Presentation\BitmapConversion.hpp" />
+    <ClInclude Include="framework\Core\RecentFiles\RecentFile.hpp" />
+    <ClInclude Include="framework\Core\RecentFiles\IRecentFilesStore.hpp" />
+    <ClInclude Include="framework\Core\RecentFiles\IRecentFilesTracker.hpp" />
+    <ClInclude Include="framework\Core\RecentFiles\ORecentFilesTracker.hpp" />
+    <ClInclude Include="framework\GUI\Menu\IRecentFilesMenu.hpp" />
+    <ClInclude Include="framework\GUI\Menu\ORecentFilesMenu.hpp" />
+    <ClInclude Include="framework\GUI\Transport\PlaybackStatus.hpp" />
+    <ClInclude Include="framework\GUI\Transport\ITransportController.hpp" />
+    <ClInclude Include="framework\GUI\Transport\OTransportController.hpp" />
+    <ClInclude Include="framework\GUI\Transport\ITimelineView.hpp" />
+    <ClInclude Include="framework\GUI\Transport\OTimelineView.hpp" />
+    <ClInclude Include="framework\Graphics\Model\BoundingBox.hpp" />
+    <ClInclude Include="framework\Graphics\Model\Vertex.hpp" />
+    <ClInclude Include="framework\Graphics\Model\ModelTexture.hpp" />
+    <ClInclude Include="framework\Graphics\Model\Material.hpp" />
+    <ClInclude Include="framework\Graphics\Model\Mesh.hpp" />
+    <ClInclude Include="framework\Graphics\Model\ModelNode.hpp" />
+    <ClInclude Include="framework\Graphics\Model\ModelBone.hpp" />
+    <ClInclude Include="framework\Graphics\Model\ModelAnimationClip.hpp" />
+    <ClInclude Include="framework\Graphics\Model\Model.hpp" />
+    <ClInclude Include="framework\Graphics\Animation\SkeletonPose.hpp" />
+    <ClInclude Include="framework\Graphics\Animation\Skeleton.hpp" />
+    <ClInclude Include="framework\Graphics\Animation\OAnimationSampler.hpp" />
+    <ClInclude Include="framework\Graphics\Model\IModelDecoder.hpp" />
+    <ClInclude Include="framework\Graphics\Model\OAssimpModelDecoder.hpp" />
+    <ClInclude Include="framework\Graphics\Model\IModelFileReader.hpp" />
+    <ClInclude Include="framework\Graphics\Model\OModelFileReader.hpp" />
+    <ClInclude Include="framework\Graphics\Model\ModelInfoText.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\ModelConversionRequest.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\IModelConverter.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\IModelExporter.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\OModelConverter.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\OAssimpModelExporter.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="IAyzitSettings.hpp" />
+    <ClInclude Include="OAyzitSettings.hpp" />
+    <ClInclude Include="AyzitPaths.hpp" />
+    <ClInclude Include="AyzitLinks.hpp" />
+    <ClInclude Include="OAyzitHudSource.hpp" />
+    <ClInclude Include="Language.hpp" />
+    <ClInclude Include="ModelFormats.hpp" />
+    <ClInclude Include="SettingsState.hpp" />
+    <ClInclude Include="ISettingsPresenter.hpp" />
+    <ClInclude Include="OSettingsPresenter.hpp" />
+    <ClInclude Include="IShellIntegration.hpp" />
+    <ClInclude Include="OShellIntegration.hpp" />
+    <ClInclude Include="AyzitShell.hpp" />
+    <ClInclude Include="OCursorHost.h" />
+    <ClInclude Include="OAboutDialog.hpp" />
+    <ClInclude Include="OSettingsDialog.hpp" />
+    <ClInclude Include="LaunchRequest.hpp" />
+    <ClInclude Include="LocalizedDialog.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="framework\Core\Error\ExceptionHandler\OExceptionHandler.cpp" />
+    <ClCompile Include="framework\Core\Error\Exception\OException.cpp" />
+    <ClCompile Include="framework\Core\IO\FilePicker\OFilePicker.cpp" />
+    <ClCompile Include="framework\GUI\Dialog\ODialogService.cpp" />
+    <ClCompile Include="framework\GUI\DragDrop\OFileDropTarget.cpp" />
+    <ClCompile Include="framework\GUI\Menu\OMenuFactory.cpp" />
+    <ClCompile Include="framework\GUI\Presentation\OImagePresenter.cpp" />
+    <ClCompile Include="framework\GUI\Viewport\OFitOrNativeFraming.cpp" />
+    <ClCompile Include="framework\GUI\Viewport\OImageViewport.cpp" />
+    <ClCompile Include="framework\GUI\Cursor\OClickableCursorRule.cpp" />
+    <ClCompile Include="framework\GUI\Cursor\OViewportDragCursorRule.cpp" />
+    <ClCompile Include="framework\GUI\Cursor\OSurfaceCursorRule.cpp" />
+    <ClCompile Include="framework\GUI\Cursor\OHoverCursorController.cpp" />
+    <ClCompile Include="framework\Core\IO\File\IFile.cpp" />
+    <ClCompile Include="framework\Core\IO\File\OFile.cpp" />
+    <ClCompile Include="framework\Core\IO\File\OIniFile.cpp" />
+    <ClCompile Include="framework\Core\IO\File\OTextFile.cpp" />
+    <ClCompile Include="framework\Core\IO\Folder\KnownFolders.cpp" />
+    <ClCompile Include="framework\System\Time\UnixTime.cpp" />
+    <ClCompile Include="framework\System\Time\OFrameRateCounter.cpp" />
+    <ClCompile Include="framework\System\Time\OHighResolutionTimerScope.cpp" />
+    <ClCompile Include="framework\System\Process\ExecutablePath.cpp" />
+    <ClCompile Include="framework\Core\Settings\OProgramSettings.cpp" />
+    <ClCompile Include="framework\Core\Localization\OLocalizationService.cpp" />
+    <ClCompile Include="framework\Graphics\Resource\OGraphicsResourceKeeper.cpp" />
+    <ClCompile Include="framework\Graphics\Bitmap\OBitmapFactory.cpp" />
+    <ClCompile Include="framework\Graphics\Bitmap\OStillBitmap.cpp" />
+    <ClCompile Include="framework\Graphics\Bitmap\OContinuousBitmap.cpp" />
+    <ClCompile Include="framework\Graphics\Bitmap\OSurfaceBitmapFactory.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\O2DRenderer.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\O3DRenderer.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\ORenderPassChain.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\OIblBaker.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OGBufferPass.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OSsaoPass.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OLightingPass.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OSkyboxPass.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OGridPass.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OBloomPass.cpp" />
+    <ClCompile Include="framework\Graphics\Renderer\Passes\OTonemapResolvePass.cpp" />
+    <ClCompile Include="framework\Graphics\D3D12\OD3D12Context.cpp" />
+    <ClCompile Include="framework\Graphics\D3D12\ORootSigBuilder.cpp" />
+    <ClCompile Include="framework\Graphics\D3D12\OPsoBuilder.cpp" />
+    <ClCompile Include="framework\Graphics\D3D12\ORenderTargetPool.cpp" />
+    <ClCompile Include="framework\Graphics\D3D12\OFrameDescriptorRing.cpp" />
+    <ClCompile Include="framework\Graphics\Compositor\OD3D11On12Bridge.cpp" />
+    <ClCompile Include="framework\Graphics\Compositor\OD2DCompositor.cpp" />
+    <ClCompile Include="framework\Graphics\Compositor\OFrameMailbox.cpp" />
+    <ClCompile Include="framework\Graphics\Compositor\OSharedFrameRing.cpp" />
+    <ClCompile Include="framework\Graphics\Compositor\ORenderWorker.cpp" />
+    <ClCompile Include="framework\Graphics\Camera\OOrbitCamera.cpp" />
+    <ClCompile Include="framework\Graphics\Camera\OFlyCamera.cpp" />
+    <ClCompile Include="framework\Graphics\Overlay\OAxisGizmo.cpp" />
+    <ClCompile Include="framework\Graphics\Overlay\OCaptionButtons.cpp" />
+    <ClCompile Include="framework\Graphics\Overlay\OViewportControls.cpp" />
+    <ClCompile Include="framework\Graphics\Animation\OAnimationSampler.cpp" />
+    <ClCompile Include="framework\Graphics\Image\OWicImageDecoder.cpp" />
+    <ClCompile Include="framework\Graphics\Image\OFreeImageDecoder.cpp" />
+    <ClCompile Include="framework\Graphics\Image\OFreeImageEncoder.cpp" />
+    <ClCompile Include="framework\Graphics\Image\OWicImageThumbnailer.cpp" />
+    <ClCompile Include="framework\Graphics\Image\OImageFileReader.cpp" />
+    <ClCompile Include="framework\Graphics\Image\OImageMetadataReader.cpp" />
+    <ClCompile Include="framework\Graphics\Image\ImageInfoText.cpp" />
+    <ClCompile Include="framework\Graphics\Print\OImagePrinter.cpp" />
+    <ClCompile Include="framework\System\Clipboard\OImageClipboard.cpp" />
+    <ClCompile Include="framework\System\Shell\OLinkOpener.cpp" />
+    <ClCompile Include="framework\System\Shell\OShellRegistrar.cpp" />
+    <ClCompile Include="framework\System\Window\WindowIcon.cpp" />
+    <ClCompile Include="framework\System\Window\WindowPlacement.cpp" />
+    <ClCompile Include="framework\System\Input\OFreeLookInput.cpp" />
+    <ClCompile Include="framework\System\Instance\OInstanceChannel.cpp" />
+    <ClCompile Include="framework\Core\Object\OObject.cpp" />
+    <ClCompile Include="framework\GUI\Presentation\BitmapConversion.cpp" />
+    <ClCompile Include="framework\Core\RecentFiles\ORecentFilesTracker.cpp" />
+    <ClCompile Include="framework\GUI\Menu\ORecentFilesMenu.cpp" />
+    <ClCompile Include="framework\GUI\Transport\OTransportController.cpp" />
+    <ClCompile Include="framework\GUI\Transport\OTimelineView.cpp" />
+    <ClCompile Include="framework\Graphics\Model\OAssimpModelDecoder.cpp" />
+    <ClCompile Include="framework\Graphics\Model\OModelFileReader.cpp" />
+    <ClCompile Include="framework\Graphics\Model\ModelInfoText.cpp" />
+    <ClCompile Include="framework\Graphics\ModelConversion\OModelConverter.cpp" />
+    <ClCompile Include="framework\Graphics\ModelConversion\OAssimpModelExporter.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="OAyzitSettings.cpp" />
+    <ClCompile Include="AyzitPaths.cpp" />
+    <ClCompile Include="OAyzitHudSource.cpp" />
+    <ClCompile Include="OSettingsPresenter.cpp" />
+    <ClCompile Include="OShellIntegration.cpp" />
+    <ClCompile Include="AyzitShell.cpp" />
+    <ClCompile Include="ModelFormats.cpp" />
+    <ClCompile Include="OCursorHost.cpp" />
+    <ClCompile Include="OAboutDialog.cpp" />
+    <ClCompile Include="OSettingsDialog.cpp" />
+    <ClCompile Include="LaunchRequest.cpp" />
+    <ClCompile Include="LocalizedDialog.cpp" />
+  </ItemGroup>
+  <!-- Localized UI strings. MakePri indexes these into the app's resources.pri
+       during the build; the resource system selects en-US (default) or tr-TR by
+       the system display language, or the forced PrimaryLanguageOverride. -->
+  <ItemGroup>
+    <PRIResource Include="Strings\en-US\Resources.resw" />
+    <PRIResource Include="Strings\tr-TR\Resources.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="OCursorHost.idl">
+      <SubType>Code</SubType>
+    </Midl>
+    <Midl Include="MainWindow.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="ConversionWindow.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>ConversionWindow.xaml</DependentUpon>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="readme.txt">
+      <DeploymentContent>false</DeploymentContent>
+    </Text>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Ayzit.rc" />
+    <None Include="Ayzit.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\LockScreenLogo.scale-200.png" />
+    <Image Include="Assets\SplashScreen.scale-200.png" />
+    <Image Include="Assets\Square150x150Logo.scale-200.png" />
+    <Image Include="Assets\Square44x44Logo.scale-200.png" />
+    <Image Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
+    <Image Include="Assets\StoreLogo.png" />
+    <Image Include="Assets\Wide310x150Logo.scale-200.png" />
+  </ItemGroup>
+  <!--
+    Defining the "Msix" ProjectCapability here allows the Single-project MSIX Packaging
+    Tools extension to be activated for this project even if the Windows App SDK Nuget
+    package has not yet been restored.
+  -->
+  <ItemGroup Condition="'$(DisableMsixProjectCapabilityAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <ProjectCapability Include="Msix" />
+  </ItemGroup>
+  <!--
+    Defining the "HasPackageAndPublishMenuAddedByProject" property here allows the Solution
+    Explorer "Package and Publish" context menu entry to be enabled for this project even if
+    the Windows App SDK Nuget package has not yet been restored.
+  -->
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
+    <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="packages\Microsoft.Web.WebView2.1.0.3719.77\build\native\Microsoft.Web.WebView2.targets" Condition="Exists('packages\Microsoft.Web.WebView2.1.0.3719.77\build\native\Microsoft.Web.WebView2.targets')" />
+    <Import Project="packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.targets" Condition="Exists('packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.targets')" />
+    <Import Project="packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.targets" Condition="Exists('packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.targets')" />
+    <Import Project="packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.targets" Condition="Exists('packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.targets')" />
+    <Import Project="packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.targets" Condition="Exists('packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.targets')" />
+    <Import Project="packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.targets" Condition="Exists('packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.targets')" />
+    <Import Project="packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.targets" Condition="Exists('packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.targets')" />
+    <Import Project="packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.targets" Condition="Exists('packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.targets')" />
+    <Import Project="packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.targets" Condition="Exists('packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.targets')" />
+    <Import Project="packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.targets')" />
+    <Import Project="packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.targets" Condition="Exists('packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.targets')" />
+    <Import Project="packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7\build\native\Microsoft.Windows.ImplementationLibrary.targets" Condition="Exists('packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7\build\native\Microsoft.Windows.ImplementationLibrary.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\Microsoft.Web.WebView2.1.0.3719.77\build\native\Microsoft.Web.WebView2.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Web.WebView2.1.0.3719.77\build\native\Microsoft.Web.WebView2.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.251221100\build\Microsoft.Windows.SDK.BuildTools.MSIX.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.Base.2.0.4\build\native\Microsoft.WindowsAppSDK.Base.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.DWrite.2.1.0\build\Microsoft.WindowsAppSDK.DWrite.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.InteractiveExperiences.2.0.15\build\native\Microsoft.WindowsAppSDK.InteractiveExperiences.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.Foundation.2.1.0\build\native\Microsoft.WindowsAppSDK.Foundation.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.Runtime.2.2.0\build\native\Microsoft.WindowsAppSDK.Runtime.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.WinUI.2.2.1\build\native\Microsoft.WindowsAppSDK.WinUI.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.WindowsAppSDK.2.2.0\build\native\Microsoft.WindowsAppSDK.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.CppWinRT.3.0.260520.1\build\native\Microsoft.Windows.CppWinRT.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7\build\native\Microsoft.Windows.ImplementationLibrary.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.ImplementationLibrary.1.0.260126.7\build\native\Microsoft.Windows.ImplementationLibrary.targets'))" />
+  </Target>
+  <!-- =========================================================================
+       FreeImage: copy the runtime DLL next to the built executable so the app
+       can load it at runtime. SkipUnchangedFiles keeps incremental builds fast.
+       (The Windows App SDK runtime DLLs are copied automatically by the
+       self-contained targets.)
+       ========================================================================= -->
+  <Target Name="CopyFreeImageDll" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)libs\FreeImage\FreeImage.dll"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <!-- =========================================================================
+       Assimp: copy the runtime DLL next to the built executable so the model
+       importer can load at runtime (same pattern as FreeImage above).
+       ========================================================================= -->
+  <Target Name="CopyAssimpDll" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)libs\Assimp\assimp-vc145-mt.dll"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <!-- =========================================================================
+       Skybox: stage the six environment-cubemap faces next to the executable so
+       OIblBaker can load them at runtime (it falls back to a procedural sky if
+       they are absent). Maps right/left/top/bottom/front/back -> +X/-X/+Y/-Y/+Z/-Z.
+       ========================================================================= -->
+  <Target Name="CopySkybox" AfterTargets="Build">
+    <ItemGroup>
+      <_SkyboxFaces Include="$(ProjectDir)Assets\Skybox\*.jpg" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_SkyboxFaces)"
+          DestinationFolder="$(OutDir)Skybox"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <!-- =========================================================================
+       Keep the output folder navigable. The Windows App SDK self-contained copy
+       stages ~85 WinUI language packs (af-ZA, am-ET, ...) right next to
+       Ayzit.exe, burying the executable among hundreds of entries. The app uses
+       only en-US/tr-TR; every other language falls back to en-US, so prune the
+       rest after each build. A subfolder is a WinUI language pack iff it holds
+       the xaml .mui marker, so Assets, Styles and Microsoft.UI.Xaml are spared.
+       (Mirrors Talay's TrimReleaseOutput, but runs for every configuration.)
+       ========================================================================= -->
+  <Target Name="TrimUnusedLanguagePacks" AfterTargets="Build">
+    <ItemGroup>
+      <!-- Step 1: list every immediate subfolder (no Condition here; a Condition
+           reading %(Identity) on a list-valued Include does not batch per item). -->
+      <_OutDirSubDir Include="$([System.IO.Directory]::GetDirectories('$(OutDir)'))" />
+      <!-- Step 2: of those existing items (which DO batch), queue every language
+           pack except en-us / tr-TR for removal. -->
+      <_LangDirToTrim Include="@(_OutDirSubDir)"
+                      Condition="$([System.IO.File]::Exists('%(Identity)\Microsoft.ui.xaml.dll.mui')) AND '%(Filename)' != 'en-us' AND '%(Filename)' != 'tr-TR'" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_LangDirToTrim)" />
+    <Message Importance="high"
+             Text="TrimUnusedLanguagePacks: pruned unused WinUI language folders from $(OutDir)" />
+  </Target>
+  <!-- =========================================================================
+       The Release linker writes the (80+ MB) .pdb to ..\Symbols rather than the
+       deploy folder (see ProgramDatabaseFile in the Release Link group). Create
+       that directory first — the linker will not create it itself.
+       ========================================================================= -->
+  <Target Name="EnsureSymbolsDir" BeforeTargets="Link" Condition="'$(Configuration)'=='Release'">
+    <MakeDir Directories="$(OutDir)..\Symbols" />
+  </Target>
+  <!-- =========================================================================
+       Trim the Release deploy folder (what Ayzit.iss packages) down to a runtime-
+       only set, mirroring Talay's TrimReleaseOutput: drop the WinMD projections,
+       the import lib / export file, and the XAML designer DLL — none are needed to
+       RUN the app, only to build against it. The .pdb is already kept out (it goes
+       to ..\Symbols), and TrimUnusedLanguagePacks prunes the spare WinUI languages.
+       Post-build deletes (not real off-switches) because the self-contained SDK
+       targets stage this payload as PreserveNewest with no exclusion hook.
+       ========================================================================= -->
+  <Target Name="TrimReleaseOutput" AfterTargets="Build" Condition="'$(Configuration)'=='Release'">
+    <ItemGroup>
+      <_ReleaseCruft Include="$(OutDir)*.winmd" />
+      <_ReleaseCruft Include="$(OutDir)$(TargetName).lib" />
+      <_ReleaseCruft Include="$(OutDir)$(TargetName).exp" />
+      <_ReleaseCruft Include="$(OutDir)Microsoft.UI.Designer.dll" />
+    </ItemGroup>
+    <Delete Files="@(_ReleaseCruft)" />
+    <Message Importance="high"
+             Text="TrimReleaseOutput: stripped *.winmd, $(TargetName).lib/.exp and Microsoft.UI.Designer.dll from $(OutDir)" />
+  </Target>
+</Project>
