@@ -1,0 +1,14 @@
+<Solution>
+  <!-- x64 only: the bundled FreeImage / Assimp import libs (and the whole
+       self-contained D3D12 app) are x64. Offering x86/ARM64 here would let a
+       build be started that can never link, producing no .exe. -->
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <!-- No <Deploy />: Ayzit is unpackaged (WindowsPackageType=None), a plain Win32
+       .exe with no MSIX package. The project has no "Deploy" target, so marking it
+       for deploy makes VS's "Build Solution" run a Deploy step that fails with
+       MSB4057 ("target Deploy does not exist") right after the .exe links fine,
+       making a successful build look failed. Build alone produces the runnable exe. -->
+  <Project Path="Ayzit.vcxproj" Id="0d006688-7884-4971-b561-7aaa0d50ef94" />
+</Solution>

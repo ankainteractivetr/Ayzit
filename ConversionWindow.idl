@@ -1,0 +1,8 @@
+namespace Ayzit
+{
+    [default_interface]
+    runtimeclass ConversionWindow : Microsoft.UI.Xaml.Window
+    {
+        ConversionWindow();
+    }
+}

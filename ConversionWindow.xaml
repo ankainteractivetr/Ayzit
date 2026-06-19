@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Ayzit.ConversionWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Ayzit"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Convert Model">
+
+    <!-- ═══ ROOT GRID ══════════════════════════════════════════════════════════
+         The navy "Gece Mavisi" palette, matching the bottom control panel and the
+         Options window so the toolbar-opened tool windows read as one family. -->
+    <Grid x:Name="RootGrid" RequestedTheme="Dark">
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#1A2C44" Offset="0"/>
+                <GradientStop Color="#0E1726" Offset="0.5"/>
+                <GradientStop Color="#060B14" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Grid.Resources>
+
+            <!-- ═══ COLORS / BRUSHES (ice-cyan accent over navy) ════════════════ -->
+            <Color x:Key="AccentColor">#5FD0E6</Color>
+            <Color x:Key="AccentBrightColor">#A9E3F0</Color>
+            <SolidColorBrush x:Key="AccentBrush"       Color="{StaticResource AccentColor}"/>
+            <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBrightColor}"/>
+            <SolidColorBrush x:Key="PearlBrush"        Color="#F2FBFF"/>
+            <SolidColorBrush x:Key="TextBrush"         Color="#E6EEF8"/>
+            <SolidColorBrush x:Key="DimBrush"          Color="#9DB2CC"/>
+            <SolidColorBrush x:Key="FieldBgBrush"      Color="#B3162338"/>
+            <SolidColorBrush x:Key="EdgeBrush"         Color="#4D5FD0E6"/>
+
+            <LinearGradientBrush x:Key="BtnNormalBg" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#26BBD4F0" Offset="0"/>
+                <GradientStop Color="#14A9C8E8" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="BtnHoverBg" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#40A6CCEE" Offset="0"/>
+                <GradientStop Color="#2E9BC0E8" Offset="1"/>
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="PrimaryBg" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#2A6FC8" Offset="0"/>
+                <GradientStop Color="#1B57A6" Offset="1"/>
+            </LinearGradientBrush>
+
+            <!-- ═══ COMBOBOX (FormatBox) — navy box + dropdown, ice-cyan accents ══
+                 The stock ComboBox dropdown/items bind these theme-resource keys, so
+                 the format list popup matches the panel instead of the default dark. -->
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver"             Color="#FF1E3050"/>
+            <SolidColorBrush x:Key="ComboBoxBackgroundPressed"                 Color="#FF1E3050"/>
+            <SolidColorBrush x:Key="ComboBoxBackgroundFocused"                 Color="#FF1E3050"/>
+            <SolidColorBrush x:Key="ComboBoxForegroundPointerOver"             Color="#FF5FD0E6"/>
+            <SolidColorBrush x:Key="ComboBoxForegroundPressed"                 Color="#FF5FD0E6"/>
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver"            Color="#B0B6D8E8"/>
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed"                Color="#B0B6D8E8"/>
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground"                Color="#F50E1726"/>
+            <SolidColorBrush x:Key="ComboBoxDropDownForeground"                Color="#FFE6EEF8"/>
+            <SolidColorBrush x:Key="ComboBoxItemForeground"                    Color="#FFE6EEF8"/>
+            <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver"         Color="#FF5FD0E6"/>
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelected"            Color="#FFF2FBFF"/>
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="#FFF2FBFF"/>
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed"     Color="#FFF2FBFF"/>
+            <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedUnfocused"   Color="#FFE6EEF8"/>
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver"         Color="#335FD0E6"/>
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected"            Color="#FF2A6FC8"/>
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#FF1B57A6"/>
+            <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed"     Color="#FF1B57A6"/>
+
+            <!-- ═══ STYLE: field caption ════════════════════════════════════════ -->
+            <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe UI"/>
+                <Setter Property="FontSize" Value="9"/>
+                <Setter Property="CharacterSpacing" Value="160"/>
+                <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
+                <Setter Property="Margin" Value="0,0,0,6"/>
+            </Style>
+
+            <!-- ═══ STYLE: text input ═══════════════════════════════════════════ -->
+            <Style x:Key="FieldBoxStyle" TargetType="TextBox">
+                <Setter Property="Background" Value="{StaticResource FieldBgBrush}"/>
+                <Setter Property="Foreground" Value="{StaticResource PearlBrush}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource EdgeBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="7"/>
+                <Setter Property="Padding" Value="10,8"/>
+                <Setter Property="FontFamily" Value="Consolas"/>
+                <Setter Property="FontSize" Value="13"/>
+            </Style>
+
+            <!-- ═══ STYLE: secondary button (Browse / Cancel) ═══════════════════ -->
+            <Style x:Key="SecondaryBtnStyle" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource BtnNormalBg}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                <Setter Property="BorderBrush" Value="#96A6C8E0"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="9"/>
+                <Setter Property="Padding" Value="14,9"/>
+                <Setter Property="FontFamily" Value="Segoe UI"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="CharacterSpacing" Value="80"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Root"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Padding="{TemplateBinding Padding}">
+                                <Border.BackgroundTransition><BrushTransition Duration="0:0:0.14"/></Border.BackgroundTransition>
+                                <ContentPresenter x:Name="CP" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Foreground="{TemplateBinding Foreground}"/>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal"/>
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="{StaticResource BtnHoverBg}"/>
+                                                <Setter Target="Root.BorderBrush" Value="#B0C2E0FF"/>
+                                                <Setter Target="CP.Foreground" Value="{StaticResource AccentBrush}"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="#40000000"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.40"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ═══ STYLE: primary button (Convert) — azure call to action ══════ -->
+            <Style x:Key="PrimaryBtnStyle" TargetType="Button" BasedOn="{StaticResource SecondaryBtnStyle}">
+                <Setter Property="Background" Value="{StaticResource PrimaryBg}"/>
+                <Setter Property="Foreground" Value="#F2FBFF"/>
+                <Setter Property="BorderBrush" Value="#5FD0E6"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
+
+            <!-- ═══ STYLE: close button (red hover) ═════════════════════════════ -->
+            <Style x:Key="CloseBtnStyle" TargetType="Button">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="30"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="CornerRadius" Value="7"/>
+                <Setter Property="Background" Value="#66070D1A"/>
+                <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
+                <Setter Property="BorderBrush" Value="#295FD0E6"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Root"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}">
+                                <Border.BackgroundTransition><BrushTransition Duration="0:0:0.14"/></Border.BackgroundTransition>
+                                <ContentPresenter x:Name="CP" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Foreground="{TemplateBinding Foreground}"/>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal"/>
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="#2DFF6F6B"/>
+                                                <Setter Target="Root.BorderBrush" Value="#99FF6F6B"/>
+                                                <Setter Target="CP.Foreground" Value="White"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Background" Value="#44FF6F6B"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46"/>   <!-- Title bar -->
+            <RowDefinition Height="*"/>    <!-- Body -->
+        </Grid.RowDefinitions>
+
+        <!-- ═══ TITLE BAR ═══════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="TitleBarDragArea" Grid.ColumnSpan="2"
+                    Background="Transparent" IsHitTestVisible="True"/>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9"
+                        VerticalAlignment="Center" Margin="16,0,0,0">
+                <FontIcon Glyph="&#xE8AB;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                          Foreground="{StaticResource AccentBrush}"/>
+                <TextBlock x:Uid="ConvTitle" Text="CONVERT MODEL"
+                           FontFamily="Georgia" FontSize="14" CharacterSpacing="260"
+                           Foreground="{StaticResource PearlBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Button x:Name="CloseBtn" x:Uid="ConvCloseBtn" Grid.Column="1" Style="{StaticResource CloseBtnStyle}"
+                    Click="OnCloseClick" Margin="0,0,12,0" VerticalAlignment="Center"
+                    ToolTipService.ToolTip="Close">
+                <FontIcon Glyph="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+            </Button>
+
+            <Rectangle Grid.ColumnSpan="2" VerticalAlignment="Bottom" Height="1" Opacity="0.35">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="Transparent" Offset="0"/>
+                        <GradientStop Color="#5FD0E6" Offset="0.5"/>
+                        <GradientStop Color="Transparent" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Grid>
+
+        <!-- ═══ BODY ════════════════════════════════════════════════════════════ -->
+        <StackPanel Grid.Row="1" Margin="22,18,22,20" Spacing="16">
+
+            <!-- Source (filled at runtime: a single path, or "N files" with the
+                 full list in the tooltip when a batch arrives from the shell) -->
+            <StackPanel>
+                <TextBlock x:Uid="ConvSourceLabel" Text="SOURCE" Style="{StaticResource FieldLabelStyle}"/>
+                <TextBox x:Name="SourceBox" Style="{StaticResource FieldBoxStyle}" IsReadOnly="True"/>
+            </StackPanel>
+
+            <!-- Format -->
+            <StackPanel>
+                <TextBlock x:Uid="ConvFormatLabel" Text="FORMAT TO CONVERT" Style="{StaticResource FieldLabelStyle}"/>
+                <!-- Items are filled at runtime (ConversionWindow::BuildFormatList) from
+                     every format Assimp can export to. Tag = the Assimp format id. -->
+                <ComboBox x:Name="FormatBox" HorizontalAlignment="Stretch"
+                          Background="{StaticResource FieldBgBrush}" Foreground="{StaticResource PearlBrush}"
+                          BorderBrush="{StaticResource EdgeBrush}" BorderThickness="1"
+                          CornerRadius="7" FontFamily="Consolas" FontSize="13"/>
+            </StackPanel>
+
+            <!-- New model name -->
+            <StackPanel>
+                <TextBlock x:Uid="ConvNameLabel" Text="NEW MODEL NAME" Style="{StaticResource FieldLabelStyle}"/>
+                <TextBox x:Name="NameBox" Style="{StaticResource FieldBoxStyle}"/>
+            </StackPanel>
+
+            <!-- Output directory -->
+            <StackPanel>
+                <TextBlock x:Uid="ConvOutputLabel" Text="OUTPUT DIRECTORY" Style="{StaticResource FieldLabelStyle}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="OutputDirBox" Grid.Column="0" Style="{StaticResource FieldBoxStyle}"
+                             Margin="0,0,8,0"/>
+                    <Button x:Name="BrowseBtn" x:Uid="ConvBrowseBtn" Grid.Column="1"
+                            Style="{StaticResource SecondaryBtnStyle}" Click="OnBrowseClick" Content="Browse"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Embed textures (ice-cyan "on" track; default on) -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Uid="ConvEmbedLabel" Text="EMBED TEXTURES" Grid.Column="0"
+                           VerticalAlignment="Center" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
+                <ToggleSwitch x:Name="EmbedTexturesToggle" x:Uid="ConvEmbedToggle" Grid.Column="1"
+                              IsOn="True" MinWidth="0" HorizontalAlignment="Right"
+                              OnContent="On" OffContent="Off">
+                    <ToggleSwitch.Resources>
+                        <SolidColorBrush x:Key="ToggleSwitchFillOn"            Color="{StaticResource AccentColor}"/>
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{StaticResource AccentBrightColor}"/>
+                        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed"     Color="{StaticResource AccentBrightColor}"/>
+                        <SolidColorBrush x:Key="ToggleSwitchStrokeOn"          Color="{StaticResource AccentColor}"/>
+                    </ToggleSwitch.Resources>
+                </ToggleSwitch>
+            </Grid>
+
+            <!-- Actions -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12" Margin="0,8,0,0">
+                <TextBlock x:Name="BusyText" x:Uid="ConvBusyText" Text="Converting…" Visibility="Collapsed"
+                           VerticalAlignment="Center" FontFamily="Segoe UI" FontSize="12"
+                           Foreground="{StaticResource AccentBrightBrush}"/>
+                <Button x:Name="CancelBtn" x:Uid="ConvCancelBtn" Style="{StaticResource SecondaryBtnStyle}"
+                        Click="OnCancelClick" Content="Cancel" MinWidth="96"/>
+                <Button x:Name="ConvertBtn" x:Uid="ConvConvertBtn" Style="{StaticResource PrimaryBtnStyle}"
+                        Click="OnConvertClick" Content="Convert" MinWidth="120"/>
+            </StackPanel>
+
+        </StackPanel>
+    </Grid>
+</Window>

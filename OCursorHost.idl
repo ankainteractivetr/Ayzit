@@ -1,0 +1,8 @@
+namespace Ayzit
+{
+    [default_interface]
+    runtimeclass OCursorHost : Microsoft.UI.Xaml.Controls.Grid
+    {
+        OCursorHost();
+    }
+}
