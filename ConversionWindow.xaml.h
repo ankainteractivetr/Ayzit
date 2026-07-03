@@ -47,6 +47,7 @@ namespace winrt::Ayzit::implementation
         void OnBrowseClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         void OnCancelClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
         winrt::fire_and_forget OnConvertClick(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::RoutedEventArgs const&);
+        void OnFormatChanged(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::Controls::SelectionChangedEventArgs const&);
 
         // Modal lifetime
         void OnWindowClosed(Windows::Foundation::IInspectable const&, Microsoft::UI::Xaml::WindowEventArgs const&);
@@ -70,6 +71,11 @@ namespace winrt::Ayzit::implementation
         std::vector<std::wstring>                        m_sourcePaths;
         HWND                                             m_owner {nullptr};
 
+        // Format ids whose writer drops animations (from WritableModelFormat's
+        // carriesAnimations, captured while the combo is filled) — the lookup
+        // behind the inline warning under the format box.
+        std::unordered_set<std::wstring>                 m_staticFormatIds;
+
         // Set once the window has closed, so the off-thread convert's UI-thread
         // continuation can bail instead of touching a torn-down XamlRoot (the user
         // can still Alt+F4 mid-conversion even with the buttons disabled).
@@ -85,6 +91,7 @@ namespace winrt::Ayzit::implementation
         void LoadPreferences();
         void PrefillFromSource();
         void CenterOnOwner();
+        int  scaledByDpi(int logical) const;
         void DisableOwner(bool disable);
         void selectFormat(std::wstring const& formatId);
         std::wstring sourceDirectory() const;
@@ -95,6 +102,7 @@ namespace winrt::Ayzit::implementation
         bool isBatch() const;
         void RefreshSourceSummary();
         void SyncNameBoxMode();
+        void SyncAnimationWarning();
         std::wstring sourceSummary() const;
         std::wstring joinedSources() const;
 

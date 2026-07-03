@@ -398,6 +398,8 @@
     <ClInclude Include="framework\Graphics\ModelConversion\IModelExporter.hpp" />
     <ClInclude Include="framework\Graphics\ModelConversion\OModelConverter.hpp" />
     <ClInclude Include="framework\Graphics\ModelConversion\OAssimpModelExporter.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\OAnimationRetimer.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IAyzitSettings.hpp" />
@@ -502,6 +504,8 @@
     <ClCompile Include="framework\Graphics\Model\ModelInfoText.cpp" />
     <ClCompile Include="framework\Graphics\ModelConversion\OModelConverter.cpp" />
     <ClCompile Include="framework\Graphics\ModelConversion\OAssimpModelExporter.cpp" />
+    <ClCompile Include="framework\Graphics\ModelConversion\OAnimationRetimer.cpp" />
+    <ClCompile Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="OAyzitSettings.cpp" />

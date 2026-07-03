@@ -16,8 +16,8 @@
 // app name is spelled "Ayzit" here (the executable's own InternalName) to avoid
 // a mojibake'd "Ayzıt" in the file properties.
 // -----------------------------------------------------------------------------
-#define AYZIT_VERSION       1,0,0,0
-#define AYZIT_VERSION_STR   "1.0.0.0"
+#define AYZIT_VERSION       1,0,1,0
+#define AYZIT_VERSION_STR   "1.0.1.0"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION    AYZIT_VERSION

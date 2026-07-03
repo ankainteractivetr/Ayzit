@@ -255,7 +255,19 @@
                 <ComboBox x:Name="FormatBox" HorizontalAlignment="Stretch"
                           Background="{StaticResource FieldBgBrush}" Foreground="{StaticResource PearlBrush}"
                           BorderBrush="{StaticResource EdgeBrush}" BorderThickness="1"
-                          CornerRadius="7" FontFamily="Consolas" FontSize="13"/>
+                          CornerRadius="7" FontFamily="Consolas" FontSize="13"
+                          SelectionChanged="OnFormatChanged"/>
+                <!-- Shown while a format whose writer drops animations is selected,
+                     so the loss is announced BEFORE Convert, not discovered after. -->
+                <StackPanel x:Name="AnimWarningPanel" Orientation="Horizontal" Spacing="7"
+                            Margin="2,7,0,0" Visibility="Collapsed">
+                    <FontIcon Glyph="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                              Foreground="#F0C674" VerticalAlignment="Top" Margin="0,1,0,0"/>
+                    <TextBlock x:Name="AnimWarningText" x:Uid="ConvAnimWarning"
+                               Text="This format cannot store animations. Animated models will be converted without them."
+                               TextWrapping="Wrap" MaxWidth="380" FontFamily="Segoe UI" FontSize="11.5"
+                               Foreground="#F0C674"/>
+                </StackPanel>
             </StackPanel>
 
             <!-- New model name -->
