@@ -736,6 +736,12 @@
     <ClInclude Include="framework\Graphics\ModelConversion\OAssimpModelExporter.hpp">
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\OAnimationRetimer.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
     <ClInclude Include="IAyzitSettings.hpp">
       <Filter>Settings</Filter>
     </ClInclude>
@@ -1036,6 +1042,12 @@
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClCompile>
     <ClCompile Include="framework\Graphics\ModelConversion\OAssimpModelExporter.cpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\ModelConversion\OAnimationRetimer.cpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.cpp">
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClCompile>
     <ClCompile Include="OAyzitSettings.cpp">

@@ -724,13 +724,14 @@ namespace winrt::Ayzit::implementation
    // Hand the clip's real frame detail to the timeline so its ruler counts the
    // file's own frames (durationTicks at ticksPerSecond), not an opaque 0..1 bar.
    // A clip that reports no frame count falls back to its length × rate, so any
-   // real animation still gets a ruler.
+   // real animation still gets a ruler — and tick-based rates (glTF/COLLADA
+   // arrive in millisecond ticks) are re-sliced to a readable display rate.
    void MainWindow::PushTimelineRange(const AnimationClip& clip)
    {
       const double seconds {static_cast<double>(clip.duration.count()) / 1000.0};
       const double frames {clip.totalFrames >= 1.0 ? clip.totalFrames : std::round(seconds * clip.frameRate)};
 
-      m_timeline->setRange({seconds, clip.frameRate, frames});
+      m_timeline->setRange(anka::GUI::Transport::makeDisplayRange(seconds, clip.frameRate, frames));
    }
 
    // The playback head in seconds into the active clip: the transport's normalized

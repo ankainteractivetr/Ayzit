@@ -263,7 +263,7 @@ Restart now?</value>
     <value>Named for the Turkic goddess of beauty and grace.</value>
   </data>
   <data name="AboutVersion" xml:space="preserve">
-    <value>Version 1.0.0</value>
+    <value>Version 1.0.1</value>
   </data>
   <data name="AboutCopyright" xml:space="preserve">
     <value>© 2026 AnkA Interactive</value>
@@ -314,6 +314,9 @@ Restart now?</value>
   </data>
   <data name="ConvBusyText.Text" xml:space="preserve">
     <value>Converting…</value>
+  </data>
+  <data name="ConvAnimWarning.Text" xml:space="preserve">
+    <value>This format cannot store animations. Animated models will be converted without them.</value>
   </data>
 
   <!-- ===================== Conversion (code messages) ===================== -->

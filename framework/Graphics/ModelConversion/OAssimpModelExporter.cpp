@@ -27,6 +27,8 @@ SOFTWARE.
 
 #include "pch.h"
 #include "OAssimpModelExporter.hpp"
+#include "OAnimationRetimer.hpp"
+#include "ORotationKeyRefiner.hpp"
 
 // <windows.h> (via pch) defines min/max macros; Assimp's headers use the real
 // std::min / std::max, so neutralize the macros before including them.
@@ -47,6 +49,7 @@ SOFTWARE.
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <vector>
 
@@ -97,6 +100,18 @@ namespace
       return extension.empty() ? text : text + L" (." + extension + L")";
    }
 
+   // The exporters of THIS Assimp build (6.0.5) that really write aiScene
+   // animations, verified by exporting a rigged clip and re-importing it (plus
+   // source reading for the dump formats, which have no importer). Everything
+   // else — .x, .obj, .stl, .3ds, .3mf and glTF *1.x* among them — silently
+   // writes a static scene, so the UI warns before animation is thrown away.
+   bool formatCarriesAnimations(std::string_view formatId)
+   {
+      return formatId == "fbx"     || formatId == "fbxa"   || formatId == "glb2"
+          || formatId == "gltf2"   || formatId == "collada"
+          || formatId == "assbin"  || formatId == "assxml" || formatId == "assjson";
+   }
+
    // Skip entries Assimp leaves without an id (defensive — a format with no id
    // can never be requested), and keep everything else verbatim from the build.
    void appendFormat(const aiExportFormatDesc* description, std::vector<WritableModelFormat>& formats)
@@ -104,7 +119,8 @@ namespace
       if (!description || !description->id || !*description->id)
          return;
 
-      formats.push_back({toWide(description->id), toWide(description->fileExtension), friendlyLabel(*description)});
+      formats.push_back({toWide(description->id), toWide(description->fileExtension),
+                         friendlyLabel(*description), formatCarriesAnimations(description->id)});
    }
 
 
@@ -233,6 +249,48 @@ namespace
       for (unsigned int m = 0; m < scene->mNumMaterials; ++m)
          collectMaterialTextures(scene, scene->mMaterials[m], outDir, srcDir, done);
    }
+
+
+   // -------------------------------------------------------------------------
+   // Scene preparation and writing
+   // -------------------------------------------------------------------------
+
+   // Targets whose writer stores rotations as Euler-angle curves (FBX). Their
+   // per-key Euler conversion flails between keys that land on different Euler
+   // branches, so those rotation segments get subdivided before export.
+   bool formatWritesEulerRotations(std::string_view formatId)
+   {
+      return formatId == "fbx" || formatId == "fbxa";
+   }
+
+   // Re-import the source for exporting, then normalize every clip to one-tick-
+   // per-second — exporters disagree about the tick unit of animation keys
+   // (COLLADA writes raw ticks as seconds), and seconds is the one timeline all
+   // of them get right. The cast is sound: the scene is importer-owned and
+   // mutable; ReadFile's constness merely discourages edits Assimp cannot see,
+   // and a retime changes no structure.
+   const aiScene* readSceneForExport(Assimp::Importer& importer, const ModelExportJob& job, bool embeddingTarget)
+   {
+      const aiScene* scene = importer.ReadFile(toUtf8(job.sourcePath).c_str(), importFlags(job, embeddingTarget));
+      if (scene == nullptr || scene->mRootNode == nullptr)
+         return nullptr;
+
+      OAnimationRetimer {}.retimeToSeconds(*const_cast<aiScene*>(scene));
+      return scene;
+   }
+
+   // Condition rotations for an Euler-writing target — the refiner outlives the
+   // Export call and restores the scene's own arrays when it dies — then hand
+   // the scene to Assimp's writer for 'job.formatId'.
+   bool writeScene(const aiScene& scene, const ModelExportJob& job, ORotationKeyRefiner& refiner)
+   {
+      if (formatWritesEulerRotations(toUtf8(job.formatId)))
+         refiner.refineForEulerExport(const_cast<aiScene&>(scene));
+
+      Assimp::Exporter exporter;   // input scene is right-handed, so no export preprocessing
+      return exporter.Export(&scene, toUtf8(job.formatId).c_str(),
+                             toUtf8(job.outputPath).c_str(), 0u) == aiReturn_SUCCESS;
+   }
 }
 
 
@@ -241,16 +299,12 @@ namespace
 // -----------------------------------------------------------------------------
 bool OAssimpModelExporter::exportModel(const ModelExportJob& job) const
 {
-   const std::string formatId {toUtf8(job.formatId)};
-   const bool embeddingTarget {formatEmbedsTextures(formatId)};
+   const bool embeddingTarget {formatEmbedsTextures(toUtf8(job.formatId))};
 
-   Assimp::Importer importer;   // owns the re-imported scene; freed on scope exit
-   const aiScene* scene = importer.ReadFile(toUtf8(job.sourcePath).c_str(), importFlags(job, embeddingTarget));
-   if (scene == nullptr || scene->mRootNode == nullptr)
-      return false;
-
-   Assimp::Exporter exporter;   // input scene is right-handed, so no export preprocessing
-   if (exporter.Export(scene, formatId.c_str(), toUtf8(job.outputPath).c_str(), 0u) != aiReturn_SUCCESS)
+   Assimp::Importer importer;     // owns the re-imported scene; freed on scope exit
+   ORotationKeyRefiner refiner;   // declared after it: dies FIRST, giving the scene its arrays back
+   const aiScene* scene = readSceneForExport(importer, job, embeddingTarget);
+   if (scene == nullptr || !writeScene(*scene, job, refiner))
       return false;
 
    if (job.embedTextures && !embeddingTarget)

@@ -30,6 +30,7 @@ SOFTWARE.
 #include <winrt/Microsoft.UI.Xaml.Controls.h>
 #include <winrt/Windows.UI.h>
 
+#include <cmath>
 #include <functional>
 
 #include "framework/Core/Object/IObject.hpp"
@@ -47,6 +48,27 @@ namespace anka::GUI::Transport
       double frameRate       {30.0};
       double totalFrames     {0.0};
    };
+
+   // Whether 'rate' reads as a real frame rate. Importers report a clip's TICK
+   // rate, which is a frame rate only for formats that have frames — FBX says
+   // 24/30/60, but glTF and COLLADA arrive from Assimp at 1000 ticks per second
+   // (milliseconds), which would letter a half-second clip as "500 frames".
+   inline bool isPlausibleFrameRate(double rate)
+   {
+      return rate >= 6.0 && rate <= 120.0;
+   }
+
+   // A ruler-ready range: a genuine frame rate keeps the clip's true frame
+   // count, while tick-based timelines are re-sliced at a film-style rate FOR
+   // DISPLAY ONLY — the numbers on the ruler change, playback timing never does.
+   inline TimelineRange makeDisplayRange(double durationSeconds, double nativeRate, double nativeFrameCount)
+   {
+      if (isPlausibleFrameRate(nativeRate))
+         return {durationSeconds, nativeRate, nativeFrameCount};
+
+      constexpr double k_displayFrameRate {30.0};
+      return {durationSeconds, k_displayFrameRate, std::round(durationSeconds * k_displayFrameRate)};
+   }
 
    // The colors the view paints with, supplied by the host so the timeline wears
    // the surrounding panel's palette instead of hard-coding one. Every field is a

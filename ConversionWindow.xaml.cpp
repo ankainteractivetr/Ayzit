@@ -245,17 +245,22 @@ namespace winrt::Ayzit::implementation
 
    // Fill the format dropdown with every format the converter can export to, asking
    // it at runtime so the list never offers a target the Assimp build cannot write
-   // (Tag = the Assimp format id, Content = its display label).
+   // (Tag = the Assimp format id, Content = its display label). Formats whose
+   // writer drops animations are remembered so selecting one raises the warning.
    void ConversionWindow::BuildFormatList()
    {
       auto items = FormatBox().Items();
       items.Clear();
+      m_staticFormatIds.clear();
 
       for (const WritableModelFormat& format : OModelConverter::getInstance().writableFormats()) {
          ComboBoxItem item;
          item.Content(box_value(hstring {format.label}));
          item.Tag(box_value(hstring {format.formatId}));
          items.Append(item);
+
+         if (!format.carriesAnimations)
+            m_staticFormatIds.insert(format.formatId);
       }
    }
 
@@ -321,6 +326,14 @@ namespace winrt::Ayzit::implementation
       }
    }
 
+   // Raise the amber note under the format box while the chosen target cannot
+   // keep animations, so the loss is visible before Convert is ever clicked.
+   void ConversionWindow::SyncAnimationWarning()
+   {
+      const bool drops {m_staticFormatIds.contains(SelectedFormatId())};
+      AnimWarningPanel().Visibility(drops ? Visibility::Visible : Visibility::Collapsed);
+   }
+
    std::wstring ConversionWindow::sourceSummary() const
    {
       if (!isBatch()) {
@@ -343,7 +356,9 @@ namespace winrt::Ayzit::implementation
    }
 
    // Center the window over the owner, or over the primary monitor's work area when
-   // opened stand-alone. Sizes are taken as physical pixels (a small DPI shortcut).
+   // opened stand-alone. The fixed size is authored in logical pixels and scaled to
+   // the window's DPI here — MoveAndResize takes physical pixels, and on a scaled
+   // display an unscaled 540 would clip the action row off the resize-less window.
    void ConversionWindow::CenterOnOwner()
    {
       RECT area {};
@@ -351,9 +366,17 @@ namespace winrt::Ayzit::implementation
          ::SystemParametersInfoW(SPI_GETWORKAREA, 0, &area, 0);
       }
 
-      const int x = area.left + ((area.right - area.left) - k_windowWidth) / 2;
-      const int y = area.top + ((area.bottom - area.top) - k_windowHeight) / 2;
-      AppWindow().MoveAndResize({x, y, k_windowWidth, k_windowHeight});
+      const int width  = scaledByDpi(k_windowWidth);
+      const int height = scaledByDpi(k_windowHeight);
+      const int x = area.left + ((area.right - area.left) - width) / 2;
+      const int y = area.top + ((area.bottom - area.top) - height) / 2;
+      AppWindow().MoveAndResize({x, y, width, height});
+   }
+
+   // Logical (96-DPI) units to physical pixels at this window's current DPI.
+   int ConversionWindow::scaledByDpi(int logical) const
+   {
+      return ::MulDiv(logical, static_cast<int>(::GetDpiForWindow(getHWND())), USER_DEFAULT_SCREEN_DPI);
    }
 
    // Block all input to the owner while the dialog is up (Win32 EnableWindow), and
@@ -396,6 +419,13 @@ namespace winrt::Ayzit::implementation
    void ConversionWindow::OnCancelClick(IInspectable const&, RoutedEventArgs const&)
    {
       Close();
+   }
+
+   // Fires for the user's picks AND the programmatic restore in LoadPreferences,
+   // so the warning is already correct when the window first appears.
+   void ConversionWindow::OnFormatChanged(IInspectable const&, SelectionChangedEventArgs const&)
+   {
+      SyncAnimationWarning();
    }
 
    // Read the form into a plan, persist the choices, run the conversion over every

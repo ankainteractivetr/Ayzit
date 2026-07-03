@@ -261,7 +261,7 @@
     <value>Güzellik ve zarafet tanrıçasının adını taşır.</value>
   </data>
   <data name="AboutVersion" xml:space="preserve">
-    <value>Sürüm 1.0.0</value>
+    <value>Sürüm 1.0.1</value>
   </data>
   <data name="AboutCopyright" xml:space="preserve">
     <value>© 2026 AnkA Interactive</value>
@@ -312,6 +312,9 @@
   </data>
   <data name="ConvBusyText.Text" xml:space="preserve">
     <value>Dönüştürülüyor…</value>
+  </data>
+  <data name="ConvAnimWarning.Text" xml:space="preserve">
+    <value>Bu biçim animasyon saklayamaz. Animasyonlu modeller animasyonsuz dönüştürülür.</value>
   </data>
 
   <!-- ===================== Conversion (code messages) ===================== -->

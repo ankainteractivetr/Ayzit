@@ -70,11 +70,17 @@ namespace anka::Graphics::ModelConversion
    // ComboBoxItem Tag), the dot-less file 'extension' the output will get, and a
    // display 'label'. The converter hands these out from the live Assimp exporter
    // so the window lists exactly the formats the build can actually write.
+   //
+   // 'carriesAnimations' says whether the backend actually WRITES animation data
+   // into this format — not whether the format could hold it on paper (Assimp's
+   // .x writer, for one, drops every clip even though DirectX .x has keyframes).
+   // The UI reads it to warn before an animated model is exported to stillness.
    struct WritableModelFormat
    {
       std::wstring formatId;    // Assimp export id, unique (e.g. L"glb2")
       std::wstring extension;   // dot-less file extension (e.g. L"glb")
       std::wstring label;       // display text (e.g. L"glTF Binary (.glb)")
+      bool         carriesAnimations {false};
    };
 }
 
