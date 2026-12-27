@@ -94,6 +94,12 @@ struct ORenderWorker::Impl
    std::shared_ptr<const ModelData>        m_pendingModel;
    bool                                    m_modelDirty {false};
 
+   // Submitted vs. presented model counts; unequal while a model is still on its way to
+   // the screen. Counted (not a flag) so a model submitted mid-upload stays pending.
+   std::atomic<std::uint64_t> m_modelsSubmitted {0};
+   std::atomic<std::uint64_t> m_modelsPresented {0};
+   std::uint64_t              m_modelsApplied {0};   // worker-private
+
    std::jthread m_thread;   // declared last: joined first on destruction
 
    Impl(O3DRenderer& renderer, OD3D12Context& context, OD2DCompositor& compositor, IHudSource& hud) :
@@ -143,9 +149,28 @@ struct ORenderWorker::Impl
 
    void submitModel(std::shared_ptr<const ModelData> model)
    {
-      const std::lock_guard<std::mutex> lock {m_inputLock};
-      m_pendingModel = std::move(model);
-      m_modelDirty = true;
+      {
+         const std::lock_guard<std::mutex> lock {m_inputLock};
+         m_pendingModel = std::move(model);
+         m_modelDirty = true;
+         m_modelsSubmitted.fetch_add(1);
+      }
+
+      // Pass through the gate's mutex so the wake can't slip between its check and its wait.
+      { const std::lock_guard<std::mutex> lock {m_cvMutex}; }
+      m_cv.notify_all();
+   }
+
+   bool modelPending(void) const
+   {
+      return m_modelsPresented.load() != m_modelsSubmitted.load();
+   }
+
+   // An inactive window normally parks the worker, but a model dropped from Explorer (which
+   // keeps the focus) must still reach the screen, so a pending one keeps it running.
+   bool wantsFrames(void) const
+   {
+      return m_windowActive.load() || modelPending();
    }
 
    void beginReconfigure(void)
@@ -179,7 +204,7 @@ struct ORenderWorker::Impl
    {
       std::unique_lock<std::mutex> lock {m_cvMutex};
       m_parked.store(true);
-      m_cv.wait(lock, token, [this] { return m_windowActive.load() && !m_pauseRequested.load(); });
+      m_cv.wait(lock, token, [this] { return wantsFrames() && !m_pauseRequested.load(); });
       m_parked.store(false);
 
       return !token.stop_requested();
@@ -194,6 +219,7 @@ struct ORenderWorker::Impl
             return;
          model = m_pendingModel;
          m_modelDirty = false;
+         m_modelsApplied = m_modelsSubmitted.load();
       }
 
       model ? (void)m_renderer.setModel(*model) : m_renderer.clearModel();
@@ -209,7 +235,7 @@ struct ORenderWorker::Impl
 
    bool shouldBail(std::stop_token token) const
    {
-      return token.stop_requested() || !m_windowActive.load() || m_pauseRequested.load();
+      return token.stop_requested() || !wantsFrames() || m_pauseRequested.load();
    }
 
    // The next ring slot to render into, applying fence-gated back-pressure. Returns
@@ -293,8 +319,10 @@ struct ORenderWorker::Impl
             produce(*slot, view, clip, time);
             tickFrameRate();   // the engine's render rate -- free-runs when vsync is off
 
-            if (m_compositor.presentReady())   // vsync on blocks here (paces); off polls (engine runs flat out)
+            if (m_compositor.presentReady()) {   // vsync on blocks here (paces); off polls (engine runs flat out)
                m_compositor.composeAndPresent(m_hud);
+               m_modelsPresented.store(m_modelsApplied);
+            }
          }
       } catch (const winrt::hresult_error&) {
          m_deviceRemoved.store(true);   // exit cleanly; the UI thread recovers after join
@@ -351,6 +379,11 @@ void ORenderWorker::submitAnimation(int clipIndex, double timeSeconds)
 void ORenderWorker::submitModel(std::shared_ptr<const ModelData> model)
 {
    m_pImpl->submitModel(std::move(model));
+}
+// -----------------------------------------------------------------------------
+bool ORenderWorker::modelPending(void) const
+{
+   return m_pImpl->modelPending();
 }
 // -----------------------------------------------------------------------------
 void ORenderWorker::beginReconfigure(void)

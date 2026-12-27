@@ -906,6 +906,7 @@ namespace winrt::Ayzit::implementation
       // Stamp this load before the background hop. Continuations resume in decode-
       // completion order, not issue order, so a stale generation is dropped on apply.
       const std::uint64_t generation {++m_loadGeneration};
+      ShowLoadingScreen(path);
 
       co_await winrt::resume_background();
       Model model {readModelOffThread(std::wstring {path})};
@@ -920,6 +921,7 @@ namespace winrt::Ayzit::implementation
          return;   // a later open superseded this one; ignore the stale result
 
       if (model.empty()) {
+         HideLoadingScreen();
          ReportLoadFailure(path);
          return;
       }
@@ -927,21 +929,59 @@ namespace winrt::Ayzit::implementation
       m_model = std::move(model);
       AdoptModel(path);
       RememberOpenDirectory(path);
+
+      if (!m_awaitingFirstFrame)
+         HideLoadingScreen();   // no live renderer to wait for (e.g. the device was lost)
+   }
+
+   // Every open (picker, drop, shell launch) raises this through LoadModel. A newer open
+   // just takes the screen over: it renames the file and forgets the older one's frame.
+   void MainWindow::ShowLoadingScreen(hstring const& path)
+   {
+      m_awaitingFirstFrame = false;
+      m_loadingShownAt     = std::chrono::steady_clock::now();
+
+      LoadingFileName().Text(std::filesystem::path {std::wstring {path}}.filename().wstring());
+      LoadingRing().IsActive(true);
+      OpenTarget().Visibility(Visibility::Collapsed);
+      LoadingOverlay().Visibility(Visibility::Visible);
+   }
+
+   // The empty-state prompt comes back only if there is still no model to show.
+   void MainWindow::HideLoadingScreen()
+   {
+      m_awaitingFirstFrame = false;
+
+      LoadingRing().IsActive(false);
+      LoadingOverlay().Visibility(Visibility::Collapsed);
+      OpenTarget().Visibility(m_model.empty() ? Visibility::Visible : Visibility::Collapsed);
+   }
+
+   // Polled each render tick: decoding is only half the wait, the GPU upload on the render
+   // thread is the rest, so the screen lifts once the model is really visible.
+   void MainWindow::HideLoadingScreenWhenPresented()
+   {
+      constexpr std::chrono::milliseconds k_minimumVisible {400};
+
+      if (!m_awaitingFirstFrame || m_worker->modelPending())
+         return;
+
+      if (std::chrono::steady_clock::now() - m_loadingShownAt >= k_minimumVisible)
+         HideLoadingScreen();
    }
 
    // Reflect a freshly decoded model across the UI: list its clips, enable or gray
-   // the transport, hide the empty state, upload to the renderer, start or park
-   // playback, and hand its identity + stats to the HUD.
+   // the transport, start or park playback, hand its identity + stats to the HUD, and
+   // upload it to the renderer.
    void MainWindow::AdoptModel(hstring const& path)
    {
       PopulateAnimations(m_model);
       ReflectAnimationAvailability(m_model.animated());
-      OpenTarget().Visibility(Visibility::Collapsed);
-      UploadModelToRenderer();
-
       StartOrParkPlayback();
       m_hud->setModelLoaded(true);
       RecordModelInfo(path);
+
+      UploadModelToRenderer();   // last: the frame it triggers must already see the state above
    }
 
    // A rigged model starts moving on open; a static one parks the playhead so no
@@ -1400,6 +1440,7 @@ namespace winrt::Ayzit::implementation
       m_worker->submitAnimation(m_activeClip, CurrentAnimationSeconds());
 
       PushHudState();
+      HideLoadingScreenWhenPresented();
    }
 
    // Push the per-frame HUD inputs: the camera orientation (so the axis gizmo turns
@@ -1429,6 +1470,8 @@ namespace winrt::Ayzit::implementation
          m_worker->stop();
 
       m_viewportReady = false;
+      if (m_awaitingFirstFrame)
+         HideLoadingScreen();   // that frame will never come
    }
 
    void MainWindow::UploadModelToRenderer()
@@ -1436,8 +1479,12 @@ namespace winrt::Ayzit::implementation
       if (!m_viewportReady || m_model.empty() || !m_worker)
          return;
 
-      m_worker->submitModel(std::make_shared<const Model>(m_model));   // the worker owns the D3D12 upload
+      // Camera + clip go first, so even the model's very first frame is framed correctly.
       FrameCameraToModel();
+      m_worker->submitView(CurrentView());
+      m_worker->submitAnimation(m_activeClip, CurrentAnimationSeconds());
+      m_worker->submitModel(std::make_shared<const Model>(m_model));   // the worker owns the D3D12 upload
+      m_awaitingFirstFrame = true;
    }
 
    // Center the orbit camera on the model's world-space bounds and back off to fit, then

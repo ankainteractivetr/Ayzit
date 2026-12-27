@@ -347,6 +347,28 @@
                 </StackPanel>
             </Button>
 
+            <!-- Loading screen: covers the viewport from the moment a model starts opening
+                 until its first frame is on screen. Not hit-testable, and the scrim is
+                 translucent, so the Direct2D min/max/close buttons beneath stay usable. -->
+            <Grid x:Name="LoadingOverlay" Visibility="Collapsed" IsHitTestVisible="False" Background="#A60E1726">
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center"
+                        MinWidth="260" MaxWidth="420" Margin="24" Padding="32,26" CornerRadius="12"
+                        Background="{StaticResource PanelSurfaceBrush}"
+                        BorderBrush="{StaticResource PanelTopHairlineBrush}" BorderThickness="1">
+                    <StackPanel Spacing="8">
+                        <ProgressRing x:Name="LoadingRing" IsActive="False" Width="48" Height="48" Margin="0,0,0,8"
+                                      Foreground="{StaticResource PanelAccentBrush}"/>
+                        <TextBlock x:Uid="LoadingTitle" Text="Loading model…"
+                                   FontFamily="Georgia" FontSize="16" CharacterSpacing="60"
+                                   Foreground="{StaticResource PanelTextBrush}" HorizontalAlignment="Center"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="LoadingFileName" FontFamily="Segoe UI" FontSize="12"
+                                   Foreground="{StaticResource PanelTextDimBrush}" HorizontalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- Window drag strip (top of the viewport). The rightmost ~116 DIP are left
                  uncovered so pointer events there reach the SwapChainPanel, where the
                  Direct2D-rendered min/max/close buttons are hit-tested (no XAML caption). -->

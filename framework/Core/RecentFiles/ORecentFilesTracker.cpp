@@ -79,6 +79,12 @@ struct ORecentFilesTracker::Impl
       m_clock {clock ? std::move(clock) : anka::System::Time::currentUnixSeconds}
    {}
 
+   // Defined ahead of its callers: a deduced return type must be known at the call.
+   auto matches(const std::wstring& filePath) const
+   {
+      return [&filePath](const RecentFile& file) { return file.filePath == filePath; };
+   }
+
    bool open(const std::wstring& databasePath)
    {
       if (!m_store->open(databasePath))
@@ -136,11 +142,6 @@ struct ORecentFilesTracker::Impl
       m_store->removeByPath(filePath);
       notify();
       return dropped > 0;
-   }
-
-   auto matches(const std::wstring& filePath) const
-   {
-      return [&filePath](const RecentFile& file) { return file.filePath == filePath; };
    }
 
    std::vector<std::wstring> files(void) const

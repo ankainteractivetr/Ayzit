@@ -87,6 +87,9 @@
   <data name="EmptyStateTitle.Text" xml:space="preserve">
     <value>3B modeli buraya sürükleyin</value>
   </data>
+  <data name="LoadingTitle.Text" xml:space="preserve">
+    <value>Model yükleniyor…</value>
+  </data>
   <data name="EmptyStateHint.Text" xml:space="preserve">
     <value>veya göz atmak için tıklayın</value>
   </data>

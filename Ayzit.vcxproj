@@ -400,6 +400,8 @@
     <ClInclude Include="framework\Graphics\ModelConversion\OAssimpModelExporter.hpp" />
     <ClInclude Include="framework\Graphics\ModelConversion\OAnimationRetimer.hpp" />
     <ClInclude Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\OChannelKeyAligner.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\OTexturePlacer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IAyzitSettings.hpp" />
@@ -506,6 +508,8 @@
     <ClCompile Include="framework\Graphics\ModelConversion\OAssimpModelExporter.cpp" />
     <ClCompile Include="framework\Graphics\ModelConversion\OAnimationRetimer.cpp" />
     <ClCompile Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.cpp" />
+    <ClCompile Include="framework\Graphics\ModelConversion\OChannelKeyAligner.cpp" />
+    <ClCompile Include="framework\Graphics\ModelConversion\OTexturePlacer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="OAyzitSettings.cpp" />
