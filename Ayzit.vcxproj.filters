@@ -742,6 +742,12 @@
     <ClInclude Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.hpp">
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\OChannelKeyAligner.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\OTexturePlacer.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
     <ClInclude Include="IAyzitSettings.hpp">
       <Filter>Settings</Filter>
     </ClInclude>
@@ -1048,6 +1054,12 @@
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClCompile>
     <ClCompile Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.cpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\ModelConversion\OChannelKeyAligner.cpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\ModelConversion\OTexturePlacer.cpp">
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClCompile>
     <ClCompile Include="OAyzitSettings.cpp">

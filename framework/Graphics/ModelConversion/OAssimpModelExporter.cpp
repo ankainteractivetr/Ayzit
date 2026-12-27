@@ -28,7 +28,9 @@ SOFTWARE.
 #include "pch.h"
 #include "OAssimpModelExporter.hpp"
 #include "OAnimationRetimer.hpp"
+#include "OChannelKeyAligner.hpp"
 #include "ORotationKeyRefiner.hpp"
+#include "OTexturePlacer.hpp"
 
 // <windows.h> (via pch) defines min/max macros; Assimp's headers use the real
 // std::min / std::max, so neutralize the macros before including them.
@@ -42,15 +44,14 @@ SOFTWARE.
 #include <assimp/Exporter.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/material.h>
+#include <assimp/metadata.h>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 
 #include <cstddef>
 #include <filesystem>
-#include <fstream>
 #include <string>
 #include <string_view>
-#include <unordered_set>
 #include <vector>
 
 using namespace anka::Graphics::ModelConversion;
@@ -112,11 +113,19 @@ namespace
           || formatId == "assbin"  || formatId == "assxml" || formatId == "assjson";
    }
 
+   // Assimp's glTF 1.x writers produce damaged files (overlapping buffer data) and
+   // the binary one can crash the process, so they are never offered. glTF 2.0 —
+   // "gltf2" / "glb2" — writes the same extensions correctly.
+   bool formatIsBroken(std::string_view formatId)
+   {
+      return formatId == "gltf" || formatId == "glb";
+   }
+
    // Skip entries Assimp leaves without an id (defensive — a format with no id
    // can never be requested), and keep everything else verbatim from the build.
    void appendFormat(const aiExportFormatDesc* description, std::vector<WritableModelFormat>& formats)
    {
-      if (!description || !description->id || !*description->id)
+      if (!description || !description->id || !*description->id || formatIsBroken(description->id))
          return;
 
       formats.push_back({toWide(description->id), toWide(description->fileExtension),
@@ -128,126 +137,29 @@ namespace
    // Import preset for export
    // -------------------------------------------------------------------------
 
-   // Target formats that carry textures INSIDE the written file. For these,
-   // aiProcess_EmbedTextures (applied at import — Assimp skips already-applied
-   // idempotent steps when exporting an importer-side scene, so it must run at read
-   // time) inlines external images so the exporter can pack them in. For external-
-   // reference formats (OBJ / COLLADA / glTF-text) embedding only rewrites texture
-   // paths to "*N", which they cannot resolve — so it is NOT applied there; their
-   // textures are written beside the output instead (writeSidecarTextures).
-   bool formatEmbedsTextures(const std::string& formatId)
+   // Target formats the "embed textures" choice applies to: external images are
+   // inlined by aiProcess_EmbedTextures, which must run on the importer side —
+   // Assimp skips already-applied idempotent steps when exporting such a scene.
+   // Every other format gets its textures placed beside the output instead.
+   bool formatEmbedsTextures(std::string_view formatId)
    {
-      return formatId == "glb2" || formatId == "glb" || formatId == "fbx" || formatId == "fbxa";
+      return formatId == "glb2" || formatId == "fbx" || formatId == "fbxa";
    }
 
-   // The re-import is deliberately minimal: triangulate (most exporters require it),
-   // and only for an embedding target inline the textures. It must NOT bake the
-   // viewer's left-handed / normal / tangent processing into an exported asset.
-   unsigned int importFlags(const ModelExportJob& job, bool embeddingTarget)
+   // Formats that can hold image bytes inside the file. For all others an image
+   // embedded in the source (a GLB's or FBX's textures) is extracted to a real
+   // file — left alone, most writers cite a meaningless "*0" or a missing name.
+   bool formatHoldsImages(std::string_view formatId)
    {
-      unsigned int flags = aiProcess_Triangulate;
-
-      if (job.embedTextures && embeddingTarget)
-         flags |= aiProcess_EmbedTextures;
-
-      return flags;
+      return formatEmbedsTextures(formatId) || formatId == "gltf2";
    }
 
-   // -------------------------------------------------------------------------
-   // Sidecar textures — for external-reference targets (OBJ / COLLADA / glTF-text),
-   // Assimp writes the texture PATH into the material file but never the texture
-   // BYTES, so a converted asset reopens untextured. We place each referenced
-   // texture beside the output so those paths resolve.
-   // -------------------------------------------------------------------------
-
-   bool writeBytes(const std::filesystem::path& target, const void* data, std::size_t size)
+   // Formats whose writer loses node transforms (3DS misplaces the parts, 3MF
+   // drops them and repeated instances altogether): the hierarchy is baked into
+   // the vertices instead. Neither carries animation, so nothing else is lost.
+   bool formatLosesNodeTransforms(std::string_view formatId)
    {
-      std::ofstream out {target, std::ios::binary | std::ios::trunc};
-      out.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
-      return out.good();
-   }
-
-   // The embedded scene texture matching 'name' by file name — the material's
-   // reference and the aiTexture's own name can differ by their folder prefix.
-   const aiTexture* embeddedByName(const aiScene* scene, const std::wstring& name)
-   {
-      for (unsigned int i = 0; i < scene->mNumTextures; ++i)
-         if (std::filesystem::path {toWide(scene->mTextures[i]->mFilename.C_Str())}.filename() == name)
-            return scene->mTextures[i];
-
-      return nullptr;
-   }
-
-   // Write the embedded bytes (a compressed blob — mHeight==0, the FBX/glTF case — is
-   // written verbatim), or copy the external source file. Creates the parent folder
-   // either way; a raw uncompressed texel grid (rare) is left to the format's own ref.
-   void emitTexture(const aiTexture* embedded, const std::filesystem::path& target,
-                    const std::filesystem::path& externalSource)
-   {
-      std::error_code ec;
-      std::filesystem::create_directories(target.parent_path(), ec);
-
-      if (embedded && embedded->mHeight == 0)
-         writeBytes(target, embedded->pcData, embedded->mWidth);
-      else if (!embedded)
-         std::filesystem::copy_file(externalSource, target, std::filesystem::copy_options::overwrite_existing, ec);
-   }
-
-   // Place one referenced texture beside the output so the written .mtl/.dae path
-   // resolves. "*N" index refs can't name a file, so are skipped.
-   void placeTexture(const aiScene* scene, const std::wstring& ref,
-                     const std::filesystem::path& outDir, const std::filesystem::path& srcDir)
-   {
-      if (ref.empty() || ref.front() == L'*')
-         return;
-
-      const std::filesystem::path target {outDir / ref};
-      const aiTexture* embedded {scene->GetEmbeddedTexture(toUtf8(ref).c_str())};
-      if (!embedded)
-         embedded = embeddedByName(scene, target.filename().wstring());
-
-      emitTexture(embedded, target, srcDir / ref);
-   }
-
-   // Texture slots worth carrying for a converted asset (classic + metallic-roughness).
-   constexpr aiTextureType k_textureTypes[] = {
-      aiTextureType_DIFFUSE, aiTextureType_BASE_COLOR, aiTextureType_NORMALS,
-      aiTextureType_METALNESS, aiTextureType_DIFFUSE_ROUGHNESS, aiTextureType_EMISSIVE,
-      aiTextureType_AMBIENT_OCCLUSION, aiTextureType_LIGHTMAP, aiTextureType_SPECULAR,
-      aiTextureType_HEIGHT, aiTextureType_OPACITY
-   };
-
-   void collectOne(const aiScene* scene, const aiMaterial* material, aiTextureType type, unsigned int index,
-                   const std::filesystem::path& outDir, const std::filesystem::path& srcDir,
-                   std::unordered_set<std::wstring>& done)
-   {
-      aiString path;
-      if (material->GetTexture(type, index, &path) != aiReturn_SUCCESS)
-         return;
-
-      const std::wstring ref {toWide(path.C_Str())};
-      if (done.insert(ref).second)
-         placeTexture(scene, ref, outDir, srcDir);
-   }
-
-   void collectMaterialTextures(const aiScene* scene, const aiMaterial* material,
-                                const std::filesystem::path& outDir, const std::filesystem::path& srcDir,
-                                std::unordered_set<std::wstring>& done)
-   {
-      for (const aiTextureType type : k_textureTypes)
-         for (unsigned int i = 0; i < material->GetTextureCount(type); ++i)
-            collectOne(scene, material, type, i, outDir, srcDir, done);
-   }
-
-   // Make every texture the exported materials cite exist beside the output.
-   void writeSidecarTextures(const aiScene* scene, const ModelExportJob& job)
-   {
-      const std::filesystem::path outDir {std::filesystem::path {job.outputPath}.parent_path()};
-      const std::filesystem::path srcDir {std::filesystem::path {job.sourcePath}.parent_path()};
-
-      std::unordered_set<std::wstring> done;
-      for (unsigned int m = 0; m < scene->mNumMaterials; ++m)
-         collectMaterialTextures(scene, scene->mMaterials[m], outDir, srcDir, done);
+      return formatId == "3ds" || formatId == "3mf";
    }
 
 
@@ -263,34 +175,120 @@ namespace
       return formatId == "fbx" || formatId == "fbxa";
    }
 
-   // Re-import the source for exporting, then normalize every clip to one-tick-
-   // per-second — exporters disagree about the tick unit of animation keys
-   // (COLLADA writes raw ticks as seconds), and seconds is the one timeline all
-   // of them get right. The cast is sound: the scene is importer-owned and
-   // mutable; ReadFile's constness merely discourages edits Assimp cannot see,
-   // and a retime changes no structure.
-   const aiScene* readSceneForExport(Assimp::Importer& importer, const ModelExportJob& job, bool embeddingTarget)
+   // Assimp's .x writer negates every normal on its way out; negating them first
+   // cancels that, so the written model is not lit inside-out.
+   void negateNormals(aiScene& scene)
    {
-      const aiScene* scene = importer.ReadFile(toUtf8(job.sourcePath).c_str(), importFlags(job, embeddingTarget));
+      for (unsigned int m = 0; m < scene.mNumMeshes; ++m) {
+         aiMesh& mesh {*scene.mMeshes[m]};
+         for (unsigned int v = 0; mesh.HasNormals() && v < mesh.mNumVertices; ++v)
+            mesh.mNormals[v] = -mesh.mNormals[v];
+      }
+   }
+
+   // Re-import the source for exporting. Deliberately minimal: triangulate (most
+   // exporters require it) and nothing of the viewer's left-handed / normal /
+   // tangent processing, which must not be baked into an exported asset. Every
+   // clip is then normalized to one tick per second — exporters disagree about the
+   // tick unit of animation keys (COLLADA writes raw ticks as seconds), and seconds
+   // is the one timeline all of them get right. The cast is sound: the scene is
+   // importer-owned and mutable; ReadFile's constness merely discourages edits
+   // Assimp cannot see, and none of ours change its structure.
+   aiScene* readSceneForExport(Assimp::Importer& importer, const ModelExportJob& job)
+   {
+      auto* scene = const_cast<aiScene*>(importer.ReadFile(toUtf8(job.sourcePath).c_str(), aiProcess_Triangulate));
       if (scene == nullptr || scene->mRootNode == nullptr)
          return nullptr;
 
-      OAnimationRetimer {}.retimeToSeconds(*const_cast<aiScene*>(scene));
+      OAnimationRetimer {}.retimeToSeconds(*scene);
       return scene;
    }
 
-   // Condition rotations for an Euler-writing target — the refiner outlives the
-   // Export call and restores the scene's own arrays when it dies — then hand
-   // the scene to Assimp's writer for 'job.formatId'.
-   bool writeScene(const aiScene& scene, const ModelExportJob& job, ORotationKeyRefiner& refiner)
+   // Make the textures travel with the model: inlined when asked for and possible,
+   // beside the output otherwise.
+   aiScene* carryTextures(Assimp::Importer& importer, aiScene* scene, const ModelExportJob& job,
+                          std::string_view formatId)
    {
-      if (formatWritesEulerRotations(toUtf8(job.formatId)))
-         refiner.refineForEulerExport(const_cast<aiScene&>(scene));
+      const OTexturePlacer placer;
 
-      Assimp::Exporter exporter;   // input scene is right-handed, so no export preprocessing
-      return exporter.Export(&scene, toUtf8(job.formatId).c_str(),
-                             toUtf8(job.outputPath).c_str(), 0u) == aiReturn_SUCCESS;
+      if (job.embedTextures && formatEmbedsTextures(formatId)) {
+         placer.repairReferences(*scene, job.sourcePath);
+         return const_cast<aiScene*>(importer.ApplyPostProcessing(aiProcess_EmbedTextures));
+      }
+
+      placer.placeBesideOutput(*scene, job.sourcePath, job.outputPath, !formatHoldsImages(formatId));
+      return scene;
    }
+
+   // glTF is defined in metres, while an FBX without a stated unit is read as
+   // centimetres — a converted model would arrive 100 times too small.
+   bool needsMetreUnit(const ModelExportJob& job, std::string_view formatId)
+   {
+      const std::wstring extension {std::filesystem::path {job.sourcePath}.extension().wstring()};
+      const bool fromGltf = _wcsicmp(extension.c_str(), L".gltf") == 0
+                         || _wcsicmp(extension.c_str(), L".glb")  == 0;
+
+      return fromGltf && (formatId == "fbx" || formatId == "fbxa");
+   }
+
+   // Presents the scene to a writer the way that writer can handle it, and undoes
+   // it on destruction — the importer must free exactly what it allocated.
+   //  - Images already extracted to files are hidden: PBRT's writer fails on them
+   //    and COLLADA's would write a second copy.
+   //  - A baked single-mesh scene keeps its mesh on the root node, which the 3MF
+   //    writer never visits (it reads the root's direct children only, producing an
+   //    empty model), so such a root is wrapped in a parent.
+   //  - A metre-based scene gets the unit FBX's writer looks for in the metadata;
+   //    coordinates and animation stay untouched.
+   class ExportView final
+   {
+      public:
+
+         ExportView(aiScene& scene, bool hideImages, bool wrapRoot, bool inMetres) :
+            m_scene {scene}, m_root {scene.mRootNode}, m_imageCount {scene.mNumTextures},
+            m_metadata {scene.mMetaData},
+            m_metreMetadata {scene.mMetaData ? aiMetadata {*scene.mMetaData} : aiMetadata {}}
+         {
+            if (inMetres) {
+               constexpr double centimetresPerMetre {100.0};
+               m_metreMetadata.Add("UnitScaleFactor", centimetresPerMetre);
+               m_metreMetadata.Add("OriginalUnitScaleFactor", centimetresPerMetre);
+               m_scene.mMetaData = &m_metreMetadata;
+            }
+
+            if (hideImages)
+               m_scene.mNumTextures = 0;
+
+            if (wrapRoot && m_root->mNumMeshes > 0) {
+               m_wrapper.mNumChildren = 1;
+               m_wrapper.mChildren    = &m_root;
+               m_root->mParent        = &m_wrapper;
+               m_scene.mRootNode      = &m_wrapper;
+            }
+         }
+
+         ~ExportView() noexcept
+         {
+            m_wrapper.mNumChildren = 0;
+            m_wrapper.mChildren    = nullptr;   // not heap memory; the node must not free it
+            m_root->mParent        = nullptr;
+            m_scene.mRootNode      = m_root;
+            m_scene.mNumTextures   = m_imageCount;
+            m_scene.mMetaData      = m_metadata;
+         }
+
+         ExportView(const ExportView&)            = delete;
+         ExportView& operator=(const ExportView&) = delete;
+
+      private:
+
+         aiScene&     m_scene;
+         aiNode*      m_root;
+         unsigned int m_imageCount;
+         aiMetadata*  m_metadata;
+         aiMetadata   m_metreMetadata;
+         aiNode       m_wrapper;
+   };
 }
 
 
@@ -299,18 +297,32 @@ namespace
 // -----------------------------------------------------------------------------
 bool OAssimpModelExporter::exportModel(const ModelExportJob& job) const
 {
-   const bool embeddingTarget {formatEmbedsTextures(toUtf8(job.formatId))};
+   const std::string formatId {toUtf8(job.formatId)};
 
    Assimp::Importer importer;     // owns the re-imported scene; freed on scope exit
-   ORotationKeyRefiner refiner;   // declared after it: dies FIRST, giving the scene its arrays back
-   const aiScene* scene = readSceneForExport(importer, job, embeddingTarget);
-   if (scene == nullptr || !writeScene(*scene, job, refiner))
+   ORotationKeyRefiner refiner;   // both declared after it: they die FIRST,
+   OChannelKeyAligner aligner;    // giving the scene its own key arrays back
+
+   aiScene* scene = readSceneForExport(importer, job);
+   if (scene != nullptr)
+      scene = carryTextures(importer, scene, job, formatId);
+   if (scene != nullptr && formatLosesNodeTransforms(formatId))
+      scene = const_cast<aiScene*>(importer.ApplyPostProcessing(aiProcess_PreTransformVertices));
+   if (scene == nullptr)
       return false;
 
-   if (job.embedTextures && !embeddingTarget)
-      writeSidecarTextures(scene, job);   // OBJ/DAE/glTF-text: place the textures beside the file
+   if (formatWritesEulerRotations(formatId))
+      refiner.refineForEulerExport(*scene);
+   if (formatId == "collada")
+      aligner.alignChannels(*scene);
+   if (formatId == "x")
+      negateNormals(*scene);
 
-   return true;
+   const ExportView view {*scene, !formatHoldsImages(formatId), formatLosesNodeTransforms(formatId),
+                          needsMetreUnit(job, formatId)};
+
+   Assimp::Exporter exporter;   // input scene is right-handed, so no export preprocessing
+   return exporter.Export(scene, formatId.c_str(), toUtf8(job.outputPath).c_str(), 0u) == aiReturn_SUCCESS;
 }
 // -----------------------------------------------------------------------------
 std::vector<WritableModelFormat> OAssimpModelExporter::exportableFormats(void) const

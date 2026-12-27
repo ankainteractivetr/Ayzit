@@ -89,6 +89,9 @@
   <data name="EmptyStateTitle.Text" xml:space="preserve">
     <value>Drag a 3D model here</value>
   </data>
+  <data name="LoadingTitle.Text" xml:space="preserve">
+    <value>Loading model…</value>
+  </data>
   <data name="EmptyStateHint.Text" xml:space="preserve">
     <value>or click to browse</value>
   </data>

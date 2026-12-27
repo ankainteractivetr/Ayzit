@@ -160,6 +160,12 @@ namespace winrt::Ayzit::implementation
         // can't overwrite the model the user actually opened last.
         std::uint64_t m_loadGeneration{ 0 };
 
+        // The loading screen's state: when it came up (it stays a minimum time, so a small
+        // model doesn't flash it), and whether it now only waits for the renderer to
+        // present the adopted model's first frame.
+        std::chrono::steady_clock::time_point m_loadingShownAt{};
+        bool                                  m_awaitingFirstFrame{ false };
+
         // The conversion dialog this window owns while it is open: the projected
         // window kept alive for its modal lifetime, and the implementation pointer
         // used to feed it more sources. Both cleared when it closes.
@@ -277,6 +283,9 @@ namespace winrt::Ayzit::implementation
         Windows::Foundation::IAsyncOperation<hstring> pickModelFile(HWND hwnd);
         winrt::fire_and_forget LoadModel(hstring path);
         void ApplyLoadedModel(anka::Graphics::Model::Model model, hstring const& path, std::uint64_t generation);
+        void ShowLoadingScreen(hstring const& path);
+        void HideLoadingScreen();
+        void HideLoadingScreenWhenPresented();
         void OnModelDropped(const std::wstring& path);
         void InitializeDropTarget();
 

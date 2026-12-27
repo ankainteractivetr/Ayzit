@@ -73,7 +73,8 @@ namespace anka::Graphics::Compositor
          void stop(void);
 
          // The window's active state gates the free-run: inactive => the worker parks
-         // (renders nothing) until active again. Set from the GUI's activation events.
+         // (renders nothing) until active again, except to bring a pending model on screen.
+         // Set from the GUI's activation events.
          void setWindowActive(bool active);
 
          // The true render rate: frames the worker actually submits per second, averaged
@@ -86,6 +87,10 @@ namespace anka::Graphics::Compositor
          void submitView(const anka::Graphics::Renderer::RenderView& view);
          void submitAnimation(int clipIndex, double timeSeconds);
          void submitModel(std::shared_ptr<const anka::Graphics::Model::Model> model);
+
+         // True from submitModel until a frame drawn with that model has been presented
+         // (covers the GPU upload, which can take a while on a large model). Lock-free.
+         bool modelPending(void) const;
 
          // Resize / device reconfigure handshake (UI thread): beginReconfigure() pauses
          // the worker and blocks until it has parked, so the caller can rebuild the ring

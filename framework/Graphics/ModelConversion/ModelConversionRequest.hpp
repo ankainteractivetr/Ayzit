@@ -45,8 +45,8 @@ namespace anka::Graphics::ModelConversion
    //
    // 'embedTextures' asks the exporter to inline texture images into the written
    // file where the format allows it (binary glTF embeds inherently; binary FBX
-   // via the import-time embed step). Formats that can only reference external
-   // images ignore it.
+   // via the import-time embed step). When it is off, or the format can only
+   // reference external images, the textures are placed beside the output.
    struct ModelConversionRequest
    {
       std::wstring sourcePath;        // model file to read and convert
