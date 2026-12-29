@@ -136,13 +136,17 @@ struct OAyzitSettings::Impl
       m_settings {objectName, settingsPath}
    {}
 
+   // The whole text has to be a number. std::stoi alone stops at the first foreign
+   // character, so a mangled "12abc" or "3.7" would pass as 12 or 3.
    static int parseValue(const std::wstring& text, int fallback)
    {
       if (text.empty())
          return fallback;
 
       try {
-         return std::stoi(text);
+         std::size_t parsed {0};
+         const int   value {std::stoi(text, &parsed)};
+         return parsed == text.size() ? value : fallback;
       } catch (...) {
          return fallback;
       }

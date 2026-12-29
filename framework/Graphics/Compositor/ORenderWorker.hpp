@@ -27,6 +27,7 @@ SOFTWARE.
 #ifndef ANKA_GRAPHICS_COMPOSITOR_ORENDERWORKER_HPP
 #define ANKA_GRAPHICS_COMPOSITOR_ORENDERWORKER_HPP
 
+#include "framework/Graphics/Animation/PlaybackCue.hpp"
 #include "framework/Graphics/Renderer/RenderView.hpp"
 #include "framework/Graphics/Model/Model.hpp"
 
@@ -47,7 +48,7 @@ namespace anka::Graphics::Compositor
    // the UI thread lets the swap chain itself pace the rate (Present at the vsync interval)
    // instead of the UI's composition tick. It free-runs while the window is active and
    // parks on a condition_variable when it is not. The UI thread pushes per-frame intent (a
-   // RenderView snapshot, animation time, a pending model, HUD state) through the submit*
+   // RenderView snapshot, a playback cue, a pending model, HUD state) through the submit*
    // methods + the shared HUD; the worker consumes the latest under fence-gated ring
    // back-pressure. Resize and teardown quiesce it first (beginReconfigure / stop), so a
    // single thread owns the GPU during a reconfigure. It owns nothing GPU -- it borrows the
@@ -83,9 +84,12 @@ namespace anka::Graphics::Compositor
 
          // Per-frame intent pushed from the UI thread (latest-wins; the worker reads the
          // most recent). The RenderView is a self-contained snapshot -- no UI-owned
-         // camera crosses the thread boundary. A null model clears the scene.
+         // camera crosses the thread boundary. The cue carries the playback rate, so the
+         // worker poses every frame it draws for that frame's own instant instead of
+         // repeating the last pose until the UI thread reports again. A null model clears
+         // the scene.
          void submitView(const anka::Graphics::Renderer::RenderView& view);
-         void submitAnimation(int clipIndex, double timeSeconds);
+         void submitAnimation(const anka::Graphics::Animation::PlaybackCue& cue);
          void submitModel(std::shared_ptr<const anka::Graphics::Model::Model> model);
 
          // True from submitModel until a frame drawn with that model has been presented

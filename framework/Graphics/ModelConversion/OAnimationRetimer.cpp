@@ -27,6 +27,7 @@ SOFTWARE.
 
 #include "pch.h"
 #include "OAnimationRetimer.hpp"
+#include "framework/Graphics/Model/AnimationTickRate.hpp"
 
 // <windows.h> (via pch) defines min/max macros; Assimp's headers use the real
 // std::min / std::max, so neutralize the macros before including them.
@@ -41,21 +42,12 @@ SOFTWARE.
 #include <assimp/scene.h>
 
 using namespace anka::Graphics::ModelConversion;
+namespace Model = anka::Graphics::Model;
 
 
 // Tick arithmetic on one clip, file-local so no Assimp type escapes this unit.
 namespace
 {
-   // Assimp's documented fallback for clips whose source stated no rate — kept
-   // identical to the viewer's decoder default so export speed matches playback.
-   constexpr double k_defaultTicksPerSecond {25.0};
-
-   double sourceTicksPerSecond(const aiAnimation& animation)
-   {
-      return animation.mTicksPerSecond > 0.0 ? animation.mTicksPerSecond
-                                             : k_defaultTicksPerSecond;
-   }
-
    // Bone/node TRS tracks — the channels every rigged clip carries.
    void rescaleNodeChannel(aiNodeAnim& channel, double toSeconds)
    {
@@ -85,9 +77,9 @@ namespace
 
    // One clip onto the one-tick-per-second timeline: every key time and the
    // duration shrink by the source rate, then the rate itself becomes 1.
-   void retimeAnimation(aiAnimation& animation)
+   void retimeAnimation(aiAnimation& animation, const std::wstring& sourcePath)
    {
-      const double toSeconds = 1.0 / sourceTicksPerSecond(animation);
+      const double toSeconds = 1.0 / Model::resolveTicksPerSecond(animation.mTicksPerSecond, sourcePath);
 
       for (unsigned int i = 0; i < animation.mNumChannels; ++i)
          rescaleNodeChannel(*animation.mChannels[i], toSeconds);
@@ -107,9 +99,9 @@ namespace
 // -----------------------------------------------------------------------------
 // OAnimationRetimer Implementation
 // -----------------------------------------------------------------------------
-void OAnimationRetimer::retimeToSeconds(aiScene& scene) const
+void OAnimationRetimer::retimeToSeconds(aiScene& scene, const std::wstring& sourcePath) const
 {
    for (unsigned int i = 0; i < scene.mNumAnimations; ++i)
-      retimeAnimation(*scene.mAnimations[i]);
+      retimeAnimation(*scene.mAnimations[i], sourcePath);
 }
 // -----------------------------------------------------------------------------

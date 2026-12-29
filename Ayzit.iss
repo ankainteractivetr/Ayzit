@@ -22,8 +22,8 @@
 ; =====================================================================
 
 #define MyAppName "Ayzit"
-#define MyAppVersion "1.0.2"
-#define MyAppVersionInfo "1.0.2.0"
+#define MyAppVersion "1.0.3"
+#define MyAppVersionInfo "1.0.3.0"
 #define MyAppPublisher "AnkA Interactive"
 #define MyAppExeName "Ayzit.exe"
 #define MyAppCopyright "Copyright (C) 2026 AnkA Interactive"

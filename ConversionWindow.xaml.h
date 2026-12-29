@@ -1,11 +1,13 @@
 #pragma once
 #include "ConversionWindow.g.h"
 #include "IAyzitSettings.hpp"
+#include "framework/Graphics/ModelConversion/OTextureEmbeddingChoice.hpp"
 #include "framework/System/Windows/windows.hpp"
 
 #include <cstddef>
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -63,7 +65,8 @@ namespace winrt::Ayzit::implementation
             std::wstring              formatId;
             std::wstring              directory;
             std::wstring              singleName;
-            bool                      embed {true};
+            bool                      embed {true};            // what this run does
+            bool                      preferredEmbed {true};   // the user's own wish, worth saving
             std::size_t               total {0};
         };
 
@@ -75,6 +78,11 @@ namespace winrt::Ayzit::implementation
         // carriesAnimations, captured while the combo is filled) — the lookup
         // behind the inline warning under the format box.
         std::unordered_set<std::wstring>                 m_staticFormatIds;
+
+        // Each format's texture rule, and the embed switch's state under the rule of the
+        // selected one: some formats must embed, some cannot, the rest let the user pick.
+        std::unordered_map<std::wstring, anka::Graphics::ModelConversion::TextureEmbedding> m_textureRules;
+        anka::Graphics::ModelConversion::OTextureEmbeddingChoice m_embedChoice;
 
         // Set once the window has closed, so the off-thread convert's UI-thread
         // continuation can bail instead of touching a torn-down XamlRoot (the user
@@ -88,6 +96,7 @@ namespace winrt::Ayzit::implementation
         void ConfigureTitleBar();
         void ConfigurePresenter();
         void BuildFormatList();
+        void RememberFormatRules(anka::Graphics::ModelConversion::WritableModelFormat const& format);
         void LoadPreferences();
         void PrefillFromSource();
         void CenterOnOwner();
@@ -103,6 +112,12 @@ namespace winrt::Ayzit::implementation
         void RefreshSourceSummary();
         void SyncNameBoxMode();
         void SyncAnimationWarning();
+
+        // The embed switch: take over what the user set, and show what the selected
+        // format makes of it (forced on, forced off, or free to choose).
+        void ReadEmbedSwitch();
+        void ReadEmbedding(ConvertPlan& plan);
+        void SyncEmbedSwitch();
         std::wstring sourceSummary() const;
         std::wstring joinedSources() const;
 

@@ -27,26 +27,13 @@ SOFTWARE.
 
 #include "pch.h"
 #include "OOrbitCamera.hpp"
+#include "PerspectiveLens.hpp"
 
 #include <algorithm>
 #include <cmath>
 
 using namespace anka::Graphics::Camera;
 using namespace DirectX;
-
-
-namespace
-{
-   // The near plane derived from a model-relative far, never absolute. A fixed-meter
-   // floor would exceed farZ for a sub-mm or degenerate (zero-extent) model, inverting
-   // the projection (nearZ > farZ) into a black/clipped viewport. Stay under farZ*0.5.
-   float nearPlane(float farZ)
-   {
-      const float floored = (std::max)(farZ / 1000.0f, 1.0e-4f);
-
-      return (std::min)(floored, farZ * 0.5f);
-   }
-}
 
 
 // -----------------------------------------------------------------------------
@@ -58,8 +45,8 @@ void OOrbitCamera::setViewport(std::uint32_t width, std::uint32_t height)
    m_height = (std::max)(height, 1u);
 }
 // -----------------------------------------------------------------------------
-// Distance to fit a sphere of 'radius' in the vertical field of view, with a
-// small margin so the model never quite touches the edges.
+// Distance to fit a sphere of 'radius' in the lens's field of view, with a small
+// margin so the model never quite touches the edges.
 void OOrbitCamera::frame(const XMFLOAT3& center, float radius)
 {
    m_target   = center;
@@ -114,13 +101,12 @@ XMMATRIX OOrbitCamera::view(void) const
 // depth buffer precise regardless of how far the camera has dollied.
 XMMATRIX OOrbitCamera::projection(void) const
 {
-   const float farZ  = m_distance + m_radius * 2.0f;
-   const float nearZ = nearPlane(farZ);
+   const float farZ = m_distance + m_radius * 2.0f;
 
    if (m_orthographic)
-      return orthographic(nearZ, farZ);
+      return orthographic(PerspectiveLens::nearPlane(farZ), farZ);
 
-   return XMMatrixPerspectiveFovLH(k_fovY, aspectRatio(), nearZ, farZ);
+   return PerspectiveLens::projection(aspectRatio(), farZ);
 }
 // -----------------------------------------------------------------------------
 XMFLOAT3 OOrbitCamera::position(void) const
@@ -178,11 +164,12 @@ XMMATRIX OOrbitCamera::orthographic(float nearZ, float farZ) const
    return XMMatrixOrthographicLH(halfWidth * 2.0f, halfHeight * 2.0f, nearZ, farZ);
 }
 // -----------------------------------------------------------------------------
-// The distance that fits a sphere of m_radius in the vertical field of view, with a
-// small margin -- the shared "fit the model" backoff used by frame() and the presets.
+// The distance that fits a sphere of m_radius in the lens's field of view, with a small
+// margin -- the shared "fit the model" backoff used by frame() and the presets. The lens
+// spans the shorter side of the viewport, so this holds for every window shape.
 float OOrbitCamera::framingDistance(void) const
 {
-   return m_radius / std::sin(k_fovY * 0.5f) * 1.3f;
+   return m_radius / std::sin(PerspectiveLens::k_fov * 0.5f) * 1.3f;
 }
 // -----------------------------------------------------------------------------
 // The yaw/pitch that put the eye on each named side (offsetDirection is target->eye):

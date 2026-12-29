@@ -27,6 +27,8 @@ SOFTWARE.
 #ifndef ANKA_GRAPHICS_MODELCONVERSION_OANIMATIONRETIMER_HPP
 #define ANKA_GRAPHICS_MODELCONVERSION_OANIMATIONRETIMER_HPP
 
+#include <string>
+
 struct aiScene;   // forward declaration only — no Assimp header leaks from here
 
 namespace anka::Graphics::ModelConversion
@@ -56,10 +58,10 @@ namespace anka::Graphics::ModelConversion
 
          // Rescales every animation in 'scene' (node, mesh and morph channels,
          // plus each clip's duration) to a one-tick-per-second timeline. Clips
-         // that carry no rate (ticksPerSecond == 0) are read at 25 ticks/s —
-         // Assimp's documented default and the same fallback the viewer's
-         // decoder uses, so an export always matches what the viewport played.
-         void retimeToSeconds(aiScene& scene) const;
+         // that carry no rate (ticksPerSecond == 0) are read at the default of the
+         // source file's format, exactly like the viewer's decoder does, so an
+         // export always matches what the viewport played.
+         void retimeToSeconds(aiScene& scene, const std::wstring& sourcePath) const;
    };
 }
 

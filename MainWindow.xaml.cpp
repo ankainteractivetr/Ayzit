@@ -742,6 +742,14 @@ namespace winrt::Ayzit::implementation
       return m_transport->position() * lengthSeconds;
    }
 
+   // The playhead plus its current pace, stamped with this instant. The render thread carries
+   // it on by itself, so the model moves on every frame it draws and at the file's own speed,
+   // even when this thread is late with the next update.
+   anka::Graphics::Animation::PlaybackCue MainWindow::CurrentPlaybackCue() const
+   {
+      return {m_activeClip, CurrentAnimationSeconds(), m_transport->rate(), std::chrono::steady_clock::now()};
+   }
+
    void MainWindow::ApplySelectedSpeed()
    {
       constexpr std::array<double, 5> speeds {0.25, 0.5, 1.0, 1.5, 2.0};
@@ -1437,7 +1445,7 @@ namespace winrt::Ayzit::implementation
 
       UpdateFreeLook();   // fly the camera from this frame's keyboard + mouse, if active
       m_worker->submitView(CurrentView());
-      m_worker->submitAnimation(m_activeClip, CurrentAnimationSeconds());
+      m_worker->submitAnimation(CurrentPlaybackCue());
 
       PushHudState();
       HideLoadingScreenWhenPresented();
@@ -1482,7 +1490,7 @@ namespace winrt::Ayzit::implementation
       // Camera + clip go first, so even the model's very first frame is framed correctly.
       FrameCameraToModel();
       m_worker->submitView(CurrentView());
-      m_worker->submitAnimation(m_activeClip, CurrentAnimationSeconds());
+      m_worker->submitAnimation(CurrentPlaybackCue());
       m_worker->submitModel(std::make_shared<const Model>(m_model));   // the worker owns the D3D12 upload
       m_awaitingFirstFrame = true;
    }

@@ -106,16 +106,20 @@ namespace
       return true;
    }
 
-   // One string value, or empty when absent. The fixed buffer comfortably
-   // holds any command line this registrar itself writes.
+   // One string value of any length, or empty when absent: the first call asks for
+   // the size, the second one fills a buffer that fits.
    std::wstring readValue(HKEY root, const std::wstring& keyPath, const wchar_t* valueName)
    {
-      wchar_t buffer[1024] {};
-      DWORD bytes {sizeof(buffer) - sizeof(wchar_t)};
-      if (RegGetValueW(root, keyPath.c_str(), valueName, RRF_RT_REG_SZ, nullptr, buffer, &bytes) != ERROR_SUCCESS)
+      DWORD bytes {0};
+      if (RegGetValueW(root, keyPath.c_str(), valueName, RRF_RT_REG_SZ, nullptr, nullptr, &bytes) != ERROR_SUCCESS)
          return {};
 
-      return buffer;
+      std::wstring text(bytes / sizeof(wchar_t), L'\0');
+      if (RegGetValueW(root, keyPath.c_str(), valueName, RRF_RT_REG_SZ, nullptr, text.data(), &bytes) != ERROR_SUCCESS)
+         return {};
+
+      text.resize(wcsnlen(text.data(), text.size()));   // drop the terminating null
+      return text;
    }
 
    // Tell Explorer the association landscape changed, so menus and icons

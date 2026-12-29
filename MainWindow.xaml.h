@@ -245,6 +245,7 @@ namespace winrt::Ayzit::implementation
         // Transport glue
         void SelectAnimation(int index);
         double CurrentAnimationSeconds() const;
+        anka::Graphics::Animation::PlaybackCue CurrentPlaybackCue() const;
         void ApplySelectedSpeed();
         void ReflectPlayState(anka::GUI::Transport::PlaybackStatus status);
         void SyncTimelineUi(double position);

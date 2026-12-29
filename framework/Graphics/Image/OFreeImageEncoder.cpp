@@ -100,13 +100,19 @@ namespace
 		return dib;
 	}
 
+	// Whether the codec can store our 32-bit BGRA pixels. The codec answers for itself,
+	// with one exception: JPEG claims 32-bit but means CMYK, and refuses BGRA on saving.
+	bool storesAlpha(FREE_IMAGE_FORMAT format)
+	{
+		return format != FIF_JPEG && FreeImage_FIFSupportsExportBPP(format, 32);
+	}
+
 	// Reduce the bitmap to the deepest pixel format the target codec can export:
 	// keep 32-bit where supported, else drop alpha to 24-bit (JPEG, plain BMP, ...),
-	// else quantise to an 8-bit palette (GIF). The codec answers what it supports,
-	// so no format is hard-coded here.
+	// else quantise to an 8-bit palette (GIF).
 	ScopedDib fitToFormat(ScopedDib dib, FREE_IMAGE_FORMAT format)
 	{
-		if (FreeImage_FIFSupportsExportBPP(format, 32)) {
+		if (storesAlpha(format)) {
 			return dib;
 		}
 

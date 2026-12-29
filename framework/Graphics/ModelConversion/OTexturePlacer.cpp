@@ -243,7 +243,7 @@ void OTexturePlacer::repairReferences(aiScene& scene, const std::wstring& source
 }
 // -----------------------------------------------------------------------------
 void OTexturePlacer::placeBesideOutput(aiScene& scene, const std::wstring& sourcePath,
-                                       const std::wstring& outputPath, bool extractEmbedded) const
+                                       const std::wstring& outputPath) const
 {
    const fs::path sourceDir {fs::path {sourcePath}.parent_path()};
    const fs::path outputDir {fs::path {outputPath}.parent_path()};
@@ -256,11 +256,9 @@ void OTexturePlacer::placeBesideOutput(aiScene& scene, const std::wstring& sourc
 
       fs::path result;
       if (const aiTexture* embedded = scene.GetEmbeddedTexture(reference.c_str())) {
-         if (extractEmbedded) {
-            // Plain ASCII: not every format's reader copes with other names.
-            const std::wstring fallback {L"texture" + std::to_wstring(placed.size())};
-            result = placeBytes(outputDir, embeddedFileName(*embedded, fallback), embeddedBytes(*embedded));
-         }
+         // Plain ASCII: not every format's reader copes with other names.
+         const std::wstring fallback {L"texture" + std::to_wstring(placed.size())};
+         result = placeBytes(outputDir, embeddedFileName(*embedded, fallback), embeddedBytes(*embedded));
       }
       else {
          const fs::path path {toWide(reference.c_str())};

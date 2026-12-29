@@ -42,6 +42,8 @@ using anka::GUI::Dialog::DialogSeverity;
 using anka::GUI::Dialog::ODialogService;
 using anka::Graphics::ModelConversion::ModelConversionRequest;
 using anka::Graphics::ModelConversion::OModelConverter;
+using anka::Graphics::ModelConversion::OTextureEmbeddingChoice;
+using anka::Graphics::ModelConversion::TextureEmbedding;
 using anka::Graphics::ModelConversion::WritableModelFormat;
 using ayzit::Settings::OAyzitSettings;
 
@@ -246,22 +248,29 @@ namespace winrt::Ayzit::implementation
    // Fill the format dropdown with every format the converter can export to, asking
    // it at runtime so the list never offers a target the Assimp build cannot write
    // (Tag = the Assimp format id, Content = its display label). Formats whose
-   // writer drops animations are remembered so selecting one raises the warning.
+   // writer drops animations are remembered so selecting one raises the warning, and
+   // every format's texture rule so selecting it sets up the embed switch.
    void ConversionWindow::BuildFormatList()
    {
       auto items = FormatBox().Items();
       items.Clear();
-      m_staticFormatIds.clear();
 
       for (const WritableModelFormat& format : OModelConverter::getInstance().writableFormats()) {
          ComboBoxItem item;
          item.Content(box_value(hstring {format.label}));
          item.Tag(box_value(hstring {format.formatId}));
          items.Append(item);
-
-         if (!format.carriesAnimations)
-            m_staticFormatIds.insert(format.formatId);
+         RememberFormatRules(format);
       }
+   }
+
+   // What the window must know about a format once it is picked: how it treats textures, and
+   // whether its writer drops animations.
+   void ConversionWindow::RememberFormatRules(WritableModelFormat const& format)
+   {
+      m_textureRules.insert_or_assign(format.formatId, format.textureEmbedding);
+      if (!format.carriesAnimations)
+         m_staticFormatIds.insert(format.formatId);
    }
 
    // Read the saved format, output directory and embed flag from the ini and
@@ -272,8 +281,9 @@ namespace winrt::Ayzit::implementation
       m_settings = std::make_unique<OAyzitSettings>(L"OAyzitSettings", ayzit::Paths::userDataDirectory());
       m_settings->load();
 
+      m_embedChoice = OTextureEmbeddingChoice {m_settings->isConvertEmbedTexturesEnabled()};
       selectFormat(m_settings->getConvertFormat());
-      EmbedTexturesToggle().IsOn(m_settings->isConvertEmbedTexturesEnabled());
+      SyncEmbedSwitch();   // selecting may have fired OnFormatChanged already, or fire it later
 
       const std::wstring savedDir {m_settings->getConvertOutputDirectory()};
       OutputDirBox().Text(hstring {savedDir.empty() ? sourceDirectory() : savedDir});
@@ -332,6 +342,33 @@ namespace winrt::Ayzit::implementation
    {
       const bool drops {m_staticFormatIds.contains(SelectedFormatId())};
       AnimWarningPanel().Visibility(drops ? Visibility::Visible : Visibility::Collapsed);
+   }
+
+   // The switch is read only when its value matters. A forced value is not the user's, and
+   // the choice ignores it by itself.
+   void ConversionWindow::ReadEmbedSwitch()
+   {
+      m_embedChoice.choose(EmbedTexturesToggle().IsOn());
+   }
+
+   // What this run does with the textures, and what the user would like in general: the two
+   // differ under a format that forces the answer, and only the wish is saved.
+   void ConversionWindow::ReadEmbedding(ConvertPlan& plan)
+   {
+      ReadEmbedSwitch();
+      plan.embed          = m_embedChoice.isEmbedding();
+      plan.preferredEmbed = m_embedChoice.preferred();
+   }
+
+   // Gray the switch out while the target leaves no choice, showing what will happen: on for
+   // GLB, off for OBJ and the like. The user's own setting returns with a format that asks.
+   void ConversionWindow::SyncEmbedSwitch()
+   {
+      const auto rule = m_textureRules.find(SelectedFormatId());
+      m_embedChoice.setFormat(rule != m_textureRules.end() ? rule->second : TextureEmbedding::Never);
+
+      EmbedTexturesToggle().IsEnabled(m_embedChoice.isEditable());
+      EmbedTexturesToggle().IsOn(m_embedChoice.isEmbedding());
    }
 
    std::wstring ConversionWindow::sourceSummary() const
@@ -422,9 +459,12 @@ namespace winrt::Ayzit::implementation
    }
 
    // Fires for the user's picks AND the programmatic restore in LoadPreferences,
-   // so the warning is already correct when the window first appears.
+   // so the warning is already correct when the window first appears. The embed switch
+   // is read first: it still shows the user's choice under the previous format.
    void ConversionWindow::OnFormatChanged(IInspectable const&, SelectionChangedEventArgs const&)
    {
+      ReadEmbedSwitch();
+      SyncEmbedSwitch();
       SyncAnimationWarning();
    }
 
@@ -462,9 +502,9 @@ namespace winrt::Ayzit::implementation
    // no XAML), then validate; an incomplete form warns and stops the run.
    bool ConversionWindow::ReadAndValidate(ConvertPlan& plan)
    {
+      ReadEmbedding(plan);
       plan.formatId   = SelectedFormatId();
       plan.directory  = ResolvedOutputDirectory();
-      plan.embed      = EmbedTexturesToggle().IsOn();
       plan.sources    = m_sourcePaths;
       // Scrub the free-typed name to a safe stem so a separator can't escape the
       // output folder and an illegal char/device name can't fail the export silently.
@@ -559,7 +599,7 @@ namespace winrt::Ayzit::implementation
    {
       settings().setConvertFormat(plan.formatId);
       settings().setConvertOutputDirectory(plan.directory);
-      settings().setConvertEmbedTexturesEnabled(plan.embed);
+      settings().setConvertEmbedTexturesEnabled(plan.preferredEmbed);
       settings().save();
    }
 

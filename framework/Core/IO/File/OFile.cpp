@@ -166,22 +166,26 @@ struct OFile::Impl
 		return buffer;
 	}
 
+	// Only the outcome counts: is there a folder to put the file in? The error_code
+	// overloads keep an impossible path (a parent that is a file, no access) an
+	// ordinary "false" instead of an exception escaping from open().
 	bool createDirectoriesIfNecessary(void) const
 	{
-		if (!m_filePath.empty() && !std::filesystem::exists(m_filePath)) {
-			if (!std::filesystem::create_directories(m_filePath)) {
-				return false;
-			}
+		if (m_filePath.empty()) {
+			return true;
 		}
 
-		return true;
+		std::error_code error;
+		std::filesystem::create_directories(m_filePath, error);
+		return std::filesystem::is_directory(m_filePath, error);
 	}
 
 	bool openTheActualFile(void)
 	{
 		const std::filesystem::path fullPath {m_filePath / m_fileName};
+		std::error_code             error;
 
-		if (std::filesystem::exists(fullPath)) {
+		if (std::filesystem::exists(fullPath, error)) {
 			m_file.open(fullPath, std::ios::binary | std::ios::in | std::ios::out | std::ios::ate);
 		} else {
 			m_file.open(fullPath, std::ios::binary | std::ios::in | std::ios::out | std::ios::trunc);

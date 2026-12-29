@@ -27,6 +27,7 @@ SOFTWARE.
 
 #include "pch.h"
 #include "OFlyCamera.hpp"
+#include "PerspectiveLens.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -39,16 +40,6 @@ namespace
 {
    // World up (+Y): the fly keeps its strafe level and lifts straight up against it.
    constexpr XMFLOAT3 k_worldUp {0.0f, 1.0f, 0.0f};
-
-   // The near plane derived from a model-relative far, never absolute. A fixed-meter
-   // floor would exceed farZ for a sub-mm or degenerate (zero-extent) model, inverting
-   // the projection (nearZ > farZ) into a black/clipped viewport. Stay under farZ*0.5.
-   float nearPlane(float farZ)
-   {
-      const float floored = (std::max)(farZ / 1000.0f, 1.0e-4f);
-
-      return (std::min)(floored, farZ * 0.5f);
-   }
 }
 
 
@@ -110,10 +101,7 @@ XMMATRIX OFlyCamera::view(void) const
 // camera's far = distance + radius*2 recipe applied to a free eye.
 XMMATRIX OFlyCamera::projection(void) const
 {
-   const float farZ  = distanceToFocus() + m_sceneRadius * 2.0f;
-   const float nearZ = nearPlane(farZ);
-
-   return XMMatrixPerspectiveFovLH(k_fovY, aspectRatio(), nearZ, farZ);
+   return PerspectiveLens::projection(aspectRatio(), distanceToFocus() + m_sceneRadius * 2.0f);
 }
 // -----------------------------------------------------------------------------
 XMFLOAT3 OFlyCamera::position(void) const

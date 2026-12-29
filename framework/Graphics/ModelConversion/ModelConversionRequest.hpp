@@ -44,9 +44,8 @@ namespace anka::Graphics::ModelConversion
    // intent, not a hand-built path.
    //
    // 'embedTextures' asks the exporter to inline texture images into the written
-   // file where the format allows it (binary glTF embeds inherently; binary FBX
-   // via the import-time embed step). When it is off, or the format can only
-   // reference external images, the textures are placed beside the output.
+   // file. It decides only for the formats that leave the choice open; the others
+   // embed always or never, whatever it says (see TextureEmbedding).
    struct ModelConversionRequest
    {
       std::wstring sourcePath;        // model file to read and convert
@@ -65,6 +64,15 @@ namespace anka::Graphics::ModelConversion
       std::wstring outputPath;
    };
 
+   // Whether a format carries its texture images inside the written file. Images
+   // that are not embedded are placed beside the output.
+   enum class TextureEmbedding
+   {
+      Never,      // it can only refer to image files (OBJ, COLLADA, ...)
+      Optional,   // both work, so the user decides (FBX, text glTF)
+      Always      // the file is a self-contained package by design (GLB)
+   };
+
    // One selectable target format for the conversion UI: the 'formatId' a
    // ModelConversionRequest carries (and the unique key the window keeps in a
    // ComboBoxItem Tag), the dot-less file 'extension' the output will get, and a
@@ -75,12 +83,15 @@ namespace anka::Graphics::ModelConversion
    // into this format — not whether the format could hold it on paper (Assimp's
    // .x writer, for one, drops every clip even though DirectX .x has keyframes).
    // The UI reads it to warn before an animated model is exported to stillness.
+   //
+   // 'textureEmbedding' tells the UI whether to offer the embed option at all.
    struct WritableModelFormat
    {
-      std::wstring formatId;    // Assimp export id, unique (e.g. L"glb2")
-      std::wstring extension;   // dot-less file extension (e.g. L"glb")
-      std::wstring label;       // display text (e.g. L"glTF Binary (.glb)")
-      bool         carriesAnimations {false};
+      std::wstring     formatId;    // Assimp export id, unique (e.g. L"glb2")
+      std::wstring     extension;   // dot-less file extension (e.g. L"glb")
+      std::wstring     label;       // display text (e.g. L"glTF Binary (.glb)")
+      bool             carriesAnimations {false};
+      TextureEmbedding textureEmbedding  {TextureEmbedding::Never};
    };
 }
 

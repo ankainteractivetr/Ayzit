@@ -58,10 +58,6 @@ namespace anka::Graphics::Camera
 
       private:
 
-         // Vertical field of view, ~45 deg, matching the orbit camera so the hand-off
-         // does not visibly change the lens.
-         static constexpr float k_fovY {0.785398163f};
-
          // The fly may roam to at most this many model radii from the focus, so it can
          // circle and back off freely but never lose the model into the void. Measured in
          // radii (like the orbit camera's 40-radius dolly cap), so it scales with the model.

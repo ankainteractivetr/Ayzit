@@ -314,6 +314,7 @@
     <ClInclude Include="framework\Graphics\Compositor\ICompositor.hpp" />
     <ClInclude Include="framework\Graphics\Compositor\OD2DCompositor.hpp" />
     <ClInclude Include="framework\Graphics\Compositor\OFrameMailbox.hpp" />
+    <ClInclude Include="framework\Graphics\Compositor\OFramePacer.hpp" />
     <ClInclude Include="framework\Graphics\Compositor\OSharedFrameRing.hpp" />
     <ClInclude Include="framework\Graphics\Compositor\ORenderWorker.hpp" />
     <ClInclude Include="framework\Graphics\Camera\ICamera.hpp" />
@@ -321,6 +322,7 @@
     <ClInclude Include="framework\Graphics\Camera\IFlyCamera.hpp" />
     <ClInclude Include="framework\Graphics\Camera\OOrbitCamera.hpp" />
     <ClInclude Include="framework\Graphics\Camera\OFlyCamera.hpp" />
+    <ClInclude Include="framework\Graphics\Camera\PerspectiveLens.hpp" />
     <ClInclude Include="framework\Graphics\Overlay\OAxisGizmo.hpp" />
     <ClInclude Include="framework\Graphics\Overlay\OCaptionButtons.hpp" />
     <ClInclude Include="framework\Graphics\Overlay\OViewportControls.hpp" />
@@ -388,8 +390,10 @@
     <ClInclude Include="framework\Graphics\Animation\SkeletonPose.hpp" />
     <ClInclude Include="framework\Graphics\Animation\Skeleton.hpp" />
     <ClInclude Include="framework\Graphics\Animation\OAnimationSampler.hpp" />
+    <ClInclude Include="framework\Graphics\Animation\PlaybackCue.hpp" />
     <ClInclude Include="framework\Graphics\Model\IModelDecoder.hpp" />
     <ClInclude Include="framework\Graphics\Model\OAssimpModelDecoder.hpp" />
+    <ClInclude Include="framework\Graphics\Model\AnimationTickRate.hpp" />
     <ClInclude Include="framework\Graphics\Model\IModelFileReader.hpp" />
     <ClInclude Include="framework\Graphics\Model\OModelFileReader.hpp" />
     <ClInclude Include="framework\Graphics\Model\ModelInfoText.hpp" />
@@ -402,6 +406,7 @@
     <ClInclude Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.hpp" />
     <ClInclude Include="framework\Graphics\ModelConversion\OChannelKeyAligner.hpp" />
     <ClInclude Include="framework\Graphics\ModelConversion\OTexturePlacer.hpp" />
+    <ClInclude Include="framework\Graphics\ModelConversion\OTextureEmbeddingChoice.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IAyzitSettings.hpp" />
@@ -472,6 +477,7 @@
     <ClCompile Include="framework\Graphics\Compositor\OD3D11On12Bridge.cpp" />
     <ClCompile Include="framework\Graphics\Compositor\OD2DCompositor.cpp" />
     <ClCompile Include="framework\Graphics\Compositor\OFrameMailbox.cpp" />
+    <ClCompile Include="framework\Graphics\Compositor\OFramePacer.cpp" />
     <ClCompile Include="framework\Graphics\Compositor\OSharedFrameRing.cpp" />
     <ClCompile Include="framework\Graphics\Compositor\ORenderWorker.cpp" />
     <ClCompile Include="framework\Graphics\Camera\OOrbitCamera.cpp" />
@@ -502,6 +508,7 @@
     <ClCompile Include="framework\GUI\Transport\OTransportController.cpp" />
     <ClCompile Include="framework\GUI\Transport\OTimelineView.cpp" />
     <ClCompile Include="framework\Graphics\Model\OAssimpModelDecoder.cpp" />
+    <ClCompile Include="framework\Graphics\Model\AnimationTickRate.cpp" />
     <ClCompile Include="framework\Graphics\Model\OModelFileReader.cpp" />
     <ClCompile Include="framework\Graphics\Model\ModelInfoText.cpp" />
     <ClCompile Include="framework\Graphics\ModelConversion\OModelConverter.cpp" />
@@ -510,6 +517,7 @@
     <ClCompile Include="framework\Graphics\ModelConversion\ORotationKeyRefiner.cpp" />
     <ClCompile Include="framework\Graphics\ModelConversion\OChannelKeyAligner.cpp" />
     <ClCompile Include="framework\Graphics\ModelConversion\OTexturePlacer.cpp" />
+    <ClCompile Include="framework\Graphics\ModelConversion\OTextureEmbeddingChoice.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="OAyzitSettings.cpp" />

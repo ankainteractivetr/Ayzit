@@ -30,9 +30,11 @@ SOFTWARE.
 #include "OD3D11On12Bridge.hpp"
 #include "OSharedFrameRing.hpp"
 #include "OFrameMailbox.hpp"
+#include "OFramePacer.hpp"
 #include "IHudSource.hpp"
 #include "framework/Graphics/D3D12/OD3D12Context.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <d3d11.h>
 #include <d2d1_1.h>
@@ -62,16 +64,26 @@ namespace
       return now.QuadPart;
    }
 
+   // Animations are promised at least 60 frames per second, whatever the display reports: a
+   // 59.94 Hz mode calls itself "59" and would otherwise be fed one frame per second too few.
+   constexpr unsigned int k_minimumPresentHz {60};
+
    // The current display's refresh rate (Hz), used to pace the vsync-off present off a clock.
    // EnumDisplaySettings is a plain Win32 query (no swap-chain state), so it stays correct
-   // across window activation -- unlike the frame-latency waitable. Falls back to 60.
+   // across window activation -- unlike the frame-latency waitable.
    unsigned int displayRefreshHz(void)
    {
       DEVMODEW mode {};
       mode.dmSize = sizeof(mode);
 
       const bool ok = EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &mode);
-      return ok && mode.dmDisplayFrequency > 1 ? mode.dmDisplayFrequency : 60u;
+      return ok ? (std::max)(static_cast<unsigned int>(mode.dmDisplayFrequency), k_minimumPresentHz) : k_minimumPresentHz;
+   }
+
+   // The time from one vsync-off present to the next, in counter ticks.
+   long long presentPeriodTicks(void)
+   {
+      return counterFrequency() / displayRefreshHz();
    }
 }
 
@@ -117,11 +129,10 @@ struct OD2DCompositor::Impl
    // robust across window activation (Present(1) is the driver's own vsync; the clock is just QPC).
    std::atomic<bool>           m_vsync {false};
 
-   // Clock pacing for the vsync-off present: the ticks in one display refresh, and when the last
-   // present happened (render-thread-private). presentReady() presents once a full refresh period
-   // has elapsed -- a clock can't be disrupted by window state, unlike a waitable.
-   long long                   m_presentPeriodTicks {0};
-   long long                   m_lastPresentTick {0};
+   // Clock pacing for the vsync-off present: one frame per display refresh on a fixed schedule
+   // (used by the render thread; the UI thread re-tunes it only while that one is parked). A
+   // clock can't be disrupted by window state, unlike a waitable.
+   OFramePacer                 m_pacer;
 
    // Serializes the swap-chain calls that must not race across threads: the worker's Present
    // and the UI thread's SetMatrixTransform (DPI scale). DXGI gives no cross-thread guarantee.
@@ -179,7 +190,10 @@ struct OD2DCompositor::Impl
       m_swapChain = chain.as<IDXGISwapChain3>();
    }
 
-   // Each swap-chain back buffer becomes a Direct2D target (D2D draws onto it).
+   // Each swap-chain back buffer becomes a Direct2D target (D2D draws onto it). A wrap's
+   // in-state is the state the resource really IS in when acquire() is called, not the one
+   // Direct2D needs: 11-on-12 records the transitions from there itself. A back buffer
+   // comes from Present and goes back to it.
    void wrapBackBuffers(void)
    {
       for (std::uint32_t i = 0; i < k_swapCount; ++i) {
@@ -187,18 +201,19 @@ struct OD2DCompositor::Impl
          winrt::check_hresult(m_swapChain->GetBuffer(i, IID_PPV_ARGS(backBuffer.put())));
 
          m_wrappedBackBuffer[i] = m_bridge.wrap(backBuffer.get(), D3D11_BIND_RENDER_TARGET,
-            D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
+            D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_PRESENT);
          m_targetBitmap[i] = m_bridge.bitmapFor(m_wrappedBackBuffer[i].get(), k_format, true);
       }
    }
 
-   // Each ring slot becomes a Direct2D source the worker leaves in RENDER_TARGET (the
-   // wrap's out-state); acquire() lends it to D2D as a shader resource, release() back.
+   // Each ring slot becomes a Direct2D source. The worker leaves it in RENDER_TARGET (the
+   // wrap's in-state) and expects it back like that (the out-state); in between, 11-on-12
+   // turns it into a shader resource for D2D.
    void wrapRing(void)
    {
       for (std::uint32_t i = 0; i < k_ringCount; ++i) {
          m_wrappedScene[i] = m_bridge.wrap(m_ring.resource(i), D3D11_BIND_SHADER_RESOURCE,
-            D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+            D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RENDER_TARGET);
          m_sceneBitmap[i] = m_bridge.bitmapFor(m_wrappedScene[i].get(), k_format, false);
       }
    }
@@ -221,7 +236,7 @@ struct OD2DCompositor::Impl
       m_width = width;
       m_height = height;
 
-      m_presentPeriodTicks = counterFrequency() / displayRefreshHz();   // one display refresh, in QPC ticks
+      m_pacer.setPeriod(presentPeriodTicks());
       wrapTargets();
       m_deviceRemoved.store(false);
       m_initialized = true;
@@ -245,22 +260,29 @@ struct OD2DCompositor::Impl
       }
    }
 
+   // Tear the objects down in dependency order: 11-on-12 before the D3D12 device dies.
+   void releaseDeviceObjects(void)
+   {
+      m_swapChain = nullptr;
+      m_factory = nullptr;
+      m_ring.release();
+      m_bridge.deinitialize();
+      m_readFence = nullptr;
+      m_queue = nullptr;
+      m_device = nullptr;
+   }
+
    void deinitialize(void)
    {
       if (!m_initialized)
          return;
 
       ctx().waitForGpu();
+      m_mailbox.reset();   // a leftover fence value may never be reached by the next device's fence
       releaseWraps();
       m_bridge.flush();
 
-      m_swapChain = nullptr;
-      m_factory = nullptr;
-      m_ring.release();
-      m_bridge.deinitialize();   // tear down 11-on-12 before the D3D12 device dies
-      m_readFence = nullptr;
-      m_queue = nullptr;
-      m_device = nullptr;
+      releaseDeviceObjects();
       m_initialized = false;
    }
 
@@ -283,7 +305,7 @@ struct OD2DCompositor::Impl
       // Re-sample the refresh: this fires on monitor moves, so the vsync-off clock tracks the
       // display the window is now on instead of the rate sampled once at init -- otherwise a
       // 60->144 Hz move would still cap presents near 60.
-      m_presentPeriodTicks = counterFrequency() / displayRefreshHz();
+      m_pacer.setPeriod(presentPeriodTicks());
 
       wrapTargets();
       m_mailbox.reset();   // drop any old-generation frame so it is never claimed against the rebuilt ring
@@ -361,22 +383,22 @@ struct OD2DCompositor::Impl
          composeLocked(backBuffer, ticket, hud);
 
          winrt::check_hresult(m_swapChain->Present(m_vsync.load() ? 1u : 0u, 0));
-         m_lastPresentTick = counterNow();   // for the vsync-off present-pacing clock
+         m_pacer.frameShown(counterNow());   // schedules the next vsync-off present
       } catch (const winrt::hresult_error&) {
          m_deviceRemoved.store(true);
       }
    }
 
    // Whether to present this loop. VSYNC on: ALWAYS -- present() then blocks in Present(1) on the
-   // vertical blank (the driver's own vsync). VSYNC off: present only once a full display refresh
-   // period has elapsed since the last one, so the producer renders flat out between presents and
-   // only ~refresh frames reach the screen. Both paths are reliable across window activation.
+   // vertical blank (the driver's own vsync). VSYNC off: present only when the pacer's schedule
+   // calls for it, so the producer renders flat out between presents and exactly one frame per
+   // refresh reaches the screen. Both paths are reliable across window activation.
    bool presentReady(void)
    {
       if (m_vsync.load())
          return true;
 
-      return counterNow() - m_lastPresentTick >= m_presentPeriodTicks;
+      return m_pacer.due(counterNow());
    }
 
    // Map the pixel-sized swap chain back to the panel's logical size (the inverse of the DPI

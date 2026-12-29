@@ -61,9 +61,6 @@ namespace anka::Graphics::Camera
 
       private:
 
-         // Vertical field of view, ~45°, fixed for a viewer.
-         static constexpr float k_fovY {0.785398163f};
-
          DirectX::XMVECTOR offsetDirection(void) const;
          DirectX::XMVECTOR eyePoint(void) const;
          DirectX::XMVECTOR upVector(void) const;
