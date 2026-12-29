@@ -48,12 +48,11 @@ namespace anka::Graphics::ModelConversion
          void repairReferences(aiScene& scene, const std::wstring& sourcePath) const;
 
          // Puts every texture the materials cite beside 'outputPath' and makes
-         // the references relative to it. 'extractEmbedded' also writes images
-         // stored inside the scene out as files, for formats that cannot carry
-         // them; otherwise those are left to the format's own writer. An existing
-         // file with different content is never overwritten.
+         // the references relative to it. Images stored inside the scene are
+         // written out as files too. An existing file with different content is
+         // never overwritten.
          void placeBesideOutput(aiScene& scene, const std::wstring& sourcePath,
-                                const std::wstring& outputPath, bool extractEmbedded) const;
+                                const std::wstring& outputPath) const;
    };
 }
 

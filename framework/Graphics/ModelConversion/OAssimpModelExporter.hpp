@@ -41,8 +41,9 @@ namespace anka::Graphics::ModelConversion
    // viewer's decoder keeps no aiScene around) and hands that scene straight to
    // Assimp::Exporter, so the export preserves the source's right-handed data
    // intact — the file is independent of the viewer's left-handed D3D12 pipeline.
-   // Textures are inlined before the exporter runs when requested and the format
-   // can carry them, and placed beside the output otherwise. Known defects of
+   // Textures are inlined before the exporter runs when the format demands it or
+   // leaves the choice to the job and the job asks for it; otherwise they are placed
+   // beside the output. Known defects of
    // Assimp's individual writers are compensated for here. Stateless by design: every Assimp call (and <assimp/...>)
    // lives inside the .cpp, so nothing leaks here.
    class OAssimpModelExporter final : public IModelExporter

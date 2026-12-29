@@ -29,6 +29,7 @@ formats straight from the Explorer right-click menu.
 - [Tech stack](#tech-stack)
 - [Project layout](#project-layout)
 - [Building from source](#building-from-source)
+- [Tests](#tests)
 - [Installation](#installation)
 - [Localization](#localization)
 - [Roadmap](#roadmap)
@@ -96,6 +97,9 @@ modern C++. The rendering follows the techniques from **learnopengl.com** and
 - A **UE5‑style transport**: play / pause, speed (0.25× – 2.0×), previous / next clip,
   ±2× **shuttle** (hold to jog), and a **frame‑accurate, scrubbable timeline** whose ruler
   counts the clip's own frames.
+- Clips play at the **file's own speed** (including each format's default rate when a file
+  states none) and at **60 fps or the display's refresh rate**, whichever is higher: the render
+  thread poses every frame for its own instant instead of waiting for the UI thread.
 - Rigged models **auto‑play** on open; static ones park the playhead so no stale playback
   carries over.
 
@@ -108,7 +112,9 @@ modern C++. The rendering follows the techniques from **learnopengl.com** and
 
 ### Conversion
 - Convert the loaded model to **any Assimp‑writable format** (FBX, glTF / GLB, OBJ,
-  COLLADA, STL, PLY, 3DS, X, …), with optional **texture embedding**, off the UI thread.
+  COLLADA, STL, PLY, 3DS, X, …), with **texture embedding**, off the UI thread.
+- The embed switch follows the target format: always on for **GLB**, free to choose for **FBX**
+  and **glTF**, off for formats that can only reference image files.
 - **"Convert with Ayzıt"** Explorer context‑menu verb — right‑click a model and convert
   without opening the viewer.
 - A dedicated, themed **conversion window** that can absorb further files forwarded from
@@ -296,6 +302,8 @@ Ayzit/
 ├─ Styles/                    # XAML theme / control styles
 ├─ Assets/                    # icons, tiles, and the skybox cubemap
 ├─ libs/                      # Assimp + FreeImage (headers + import libs + runtime DLLs)
+├─ tests/                     # GoogleTest suite (AyzitTests): unit/ mirrors the source folders,
+│                             #   support/ holds the fakes, builders and the XAML / Win32 seams
 ├─ tools/                     # sign-ayzit.ps1 (Authenticode code signing)
 ├─ Ayzit.iss                  # Inno Setup installer script (-> installer\Ayzit-Setup-*.exe)
 └─ Ayzit.slnx / Ayzit.vcxproj # solution & project (with filters)
@@ -326,7 +334,7 @@ From a *Developer PowerShell*:
 
 ```powershell
 & "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" `
-    .\Ayzit.slnx /t:Restore,Build /p:Configuration=Debug /p:Platform=x64 /v:minimal
+    .\Ayzit.slnx /t:Restore,Build /p:RestorePackagesConfig=true /p:Configuration=Debug /p:Platform=x64 /v:minimal
 ```
 
 Use `/t:Build` (dropping `Restore`) for incremental rebuilds once packages are restored.
@@ -401,6 +409,34 @@ publisher"* warning. The honest picture:
   Interactive* instead of *Unknown*. Files downloaded from the internet may still hit
   SmartScreen reputation until a CA‑issued certificate builds reputation — locally built /
   copied installers do not.
+
+---
+
+## Tests
+
+`tests/AyzitTests.vcxproj` is a **GoogleTest** suite covering the framework and the
+application: files and settings, localization, shell registration, single‑instance channel,
+transport, cameras, animation, model import and conversion, image decoding, Direct2D
+overlays, the compositor, and the whole Direct3D 12 renderer (rendered offscreen and read
+back). It is part of `Ayzit.slnx`, so the build commands above build it too.
+
+```powershell
+# Only the tests (the first call also restores the GoogleTest package)
+MSBuild .\tests\AyzitTests.vcxproj /t:Restore,Build /p:RestorePackagesConfig=true /p:SolutionDir="$PWD\" /p:Configuration=Debug /p:Platform=x64
+
+# Run them
+.\x64\Debug\AyzitTests\AyzitTests.exe
+```
+
+- The production sources are compiled into the test program unchanged. **Seams** replace
+  only what a test must not touch: `support/xaml` stands in for WinUI, and `support/win32`
+  redirects single Win32 calls (clipboard, printer, cursor, shell) to fakes. The tests never
+  change your clipboard, cursor or file associations.
+- The renderer tests use the graphics card, or **WARP** without one. In Debug they also fail
+  on any error of the Direct3D 12 debug layer, which needs the Windows *Graphics Tools* feature.
+- A known defect that cannot be fixed right away gets a test named **`DISABLED_…`** (none at
+  the moment). Run those with `--gtest_also_run_disabled_tests`; remove the prefix together
+  with the fix.
 
 ---
 

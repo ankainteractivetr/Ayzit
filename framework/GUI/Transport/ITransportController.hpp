@@ -65,6 +65,12 @@ namespace anka::GUI::Transport
          virtual void setSpeed(double multiplier) = 0;
          virtual double speed(void) const = 0;
 
+         // How fast the playhead moves at this moment, as a signed multiple of real time:
+         // 0 while it is held (stopped, paused or suspended), negative during a rewind,
+         // otherwise the speed or the shuttle rate. Together with position() it lets a
+         // renderer on another thread work out the playhead between two reads.
+         virtual double rate(void) const = 0;
+
          // Start / hold / stop. play() resumes from the current position;
          // stop() pauses and rewinds to the start; toggle() flips play/pause.
          virtual void play(void) = 0;
@@ -98,6 +104,8 @@ namespace anka::GUI::Transport
          virtual void seek(double normalizedPosition) = 0;
          virtual void seekBy(double normalizedDelta) = 0;
 
+
+         // Where the playhead stands right now -- exact between two notifications too.
          virtual double position(void) const = 0;
          virtual PlaybackStatus status(void) const = 0;
 

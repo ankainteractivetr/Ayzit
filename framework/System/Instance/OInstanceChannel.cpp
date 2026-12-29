@@ -62,6 +62,7 @@ struct OInstanceChannel::Impl
    HANDLE m_mutex  {nullptr};
    HWND   m_window {nullptr};
 
+   std::wstring           m_channelName;   // what this object owns; empty until a claim succeeds
    ChannelMessageCallback m_onMessage;
 
    Impl() = default;
@@ -75,25 +76,45 @@ struct OInstanceChannel::Impl
       if (m_window)
          DestroyWindow(m_window);
 
+      releaseMutex();
+   }
+
+   void releaseMutex(void) noexcept
+   {
       if (m_mutex)
          CloseHandle(m_mutex);
+
+      m_mutex = nullptr;
    }
 
    // The named mutex is the election: whoever creates it first owns the
    // channel; everyone else sees ERROR_ALREADY_EXISTS and stays a sender.
-   bool claim(const std::wstring& channelName)
+   bool winElection(const std::wstring& channelName)
    {
       m_mutex = CreateMutexW(nullptr, TRUE, (L"Local\\" + channelName).c_str());
-      if (!m_mutex)
+      if (m_mutex && GetLastError() != ERROR_ALREADY_EXISTS)
+         return true;
+
+      releaseMutex();
+      return false;
+   }
+
+   // An owner never runs for election again: it would lose against its own mutex.
+   // Without a window nobody can be reached, so the mutex goes back for the next try.
+   bool claim(const std::wstring& channelName)
+   {
+      if (isOwner())
+         return m_channelName == channelName;
+      if (!winElection(channelName))
          return false;
 
-      if (GetLastError() == ERROR_ALREADY_EXISTS) {
-         CloseHandle(m_mutex);
-         m_mutex = nullptr;
+      if (!createMessageWindow(channelName)) {
+         releaseMutex();
          return false;
       }
 
-      return createMessageWindow(channelName);
+      m_channelName = channelName;
+      return true;
    }
 
    bool isOwner(void) const

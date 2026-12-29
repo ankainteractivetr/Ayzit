@@ -57,7 +57,8 @@ namespace anka::System::Instance
 
          // Try to become the channel's owner. True: this process now listens
          // and stays the owner until it dies. False: another process owns the
-         // channel -- talk to it with send().
+         // channel -- talk to it with send(). Claiming the owned channel again
+         // stays true; an object owns one channel, so any other name is refused.
          virtual bool claim(const std::wstring& channelName) = 0;
 
          virtual bool isOwner(void) const = 0;

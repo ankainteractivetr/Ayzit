@@ -27,6 +27,7 @@ SOFTWARE.
 
 #include "pch.h"
 #include "OAssimpModelDecoder.hpp"
+#include "AnimationTickRate.hpp"
 #include "framework/Graphics/Image/OImageFileReader.hpp"
 
 // <windows.h> (via pch) defines min/max macros; Assimp's headers use the real
@@ -87,10 +88,6 @@ namespace
       aiProcess_LimitBoneWeights         |   // cap to 4 influences/vertex, renormalized
       aiProcess_GenBoundingBoxes         |
       aiProcess_ConvertToLeftHanded);
-
-   // Assimp leaves ticks-per-second at 0 for formats that omit a rate; 25 fps is
-   // its own documented fallback, used so a clip still resolves to a real length.
-   constexpr double k_defaultTicksPerSecond {25.0};
 
    // SortByPType buckets each face kind into its own mesh; on its own that leaves
    // point/line sets as triangle-less, vertex-only meshes the viewer can't draw —
@@ -559,14 +556,9 @@ namespace
       return index;
    }
 
-   double ticksPerSecond(const aiAnimation* animation)
+   std::chrono::milliseconds clipDuration(double ticks, double ticksPerSecond)
    {
-      return animation->mTicksPerSecond > 0.0 ? animation->mTicksPerSecond : k_defaultTicksPerSecond;
-   }
-
-   std::chrono::milliseconds clipDuration(const aiAnimation* animation)
-   {
-      const double seconds = animation->mDuration / ticksPerSecond(animation);
+      const double seconds = ticks / ticksPerSecond;
       return std::chrono::milliseconds {static_cast<long long>(seconds * 1000.0)};
    }
 
@@ -607,18 +599,19 @@ namespace
       clip.channels.push_back(std::move(channel));
    }
 
-   void fillClipInfo(const aiAnimation* animation, ModelAnimationClip& clip)
+   // The source path tells the format, whose default rate applies if the file states none.
+   void fillClipInfo(const aiAnimation* animation, const std::wstring& sourcePath, ModelAnimationClip& clip)
    {
       clip.name           = toWide(animation->mName.C_Str());
-      clip.duration       = clipDuration(animation);
       clip.durationTicks  = animation->mDuration;
-      clip.ticksPerSecond = ticksPerSecond(animation);
+      clip.ticksPerSecond = resolveTicksPerSecond(animation->mTicksPerSecond, sourcePath);
+      clip.duration       = clipDuration(clip.durationTicks, clip.ticksPerSecond);
    }
 
-   ModelAnimationClip buildClip(const aiAnimation* animation, const NodeIndex& nodes)
+   ModelAnimationClip buildClip(const aiAnimation* animation, const NodeIndex& nodes, const std::wstring& sourcePath)
    {
       ModelAnimationClip clip;
-      fillClipInfo(animation, clip);
+      fillClipInfo(animation, sourcePath, clip);
 
       clip.channels.reserve(animation->mNumChannels);
       for (unsigned int c = 0; c < animation->mNumChannels; ++c)
@@ -632,7 +625,7 @@ namespace
       model.animations.reserve(scene->mNumAnimations);
 
       for (unsigned int i = 0; i < scene->mNumAnimations; ++i)
-         model.animations.push_back(buildClip(scene->mAnimations[i], nodes));
+         model.animations.push_back(buildClip(scene->mAnimations[i], nodes, model.sourcePath));
    }
 
 

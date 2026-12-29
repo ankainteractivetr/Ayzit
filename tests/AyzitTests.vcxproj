@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Ayzit unit tests (GoogleTest, x64 console application).
+
+    The production sources are compiled here directly instead of being moved into a
+    library. Every one of them starts with #include "pch.h", so this project's light
+    pch.h cuts the WinUI dependency without a change to production code.
+  -->
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7b1f6a52-3c0e-4e0b-9a43-5d0c2f7e81aa}</ProjectGuid>
+    <ProjectName>AyzitTests</ProjectName>
+    <RootNamespace>AyzitTests</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\'))</RepoRoot>
+    <GoogleTestPackage>$(RepoRoot)packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.1.8.1.8\</GoogleTestPackage>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' &gt;= '18.0'">v145</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' &lt; '18.0'">v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <!-- Its own subfolder: the app's output (and the installer) never sees a test file. -->
+    <OutDir>$(RepoRoot)x64\$(Configuration)\AyzitTests\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\x64\$(Configuration)\</IntDir>
+    <!-- main.cpp brings its own entry point (COM + the command-line probe). -->
+    <Microsoft-GoogleTest-Disable-gtest_main>true</Microsoft-GoogleTest-Disable-gtest_main>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <WarningLevel>Level4</WarningLevel>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>%(AdditionalOptions) /bigobj</AdditionalOptions>
+      <!-- Order matters: tests\ comes first, so "pch.h" is always the light header. -->
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\support\xaml;$(MSBuildProjectDirectory);$(RepoRoot);$(RepoRoot)libs\FreeImage;$(RepoRoot)libs\Assimp\include;$(IntDir)CompiledShaders;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions Condition="'$(Configuration)'=='Debug'">_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions Condition="'$(Configuration)'=='Release'">NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <!-- The app's own shaders, compiled to headers exactly like Ayzit.vcxproj does it. -->
+    <FxCompile>
+      <ShaderModel>5.1</ShaderModel>
+      <HeaderFileOutput>$(IntDir)CompiledShaders\%(Filename).h</HeaderFileOutput>
+      <VariableName>g_%(Filename)</VariableName>
+      <ObjectFileOutput />
+    </FxCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <AdditionalLibraryDirectories>$(RepoRoot)libs\FreeImage;$(RepoRoot)libs\Assimp;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>FreeImage.lib;assimp-vc145-mt.lib;d2d1.lib;dwrite.lib;windowscodecs.lib;crypt32.lib;WindowsApp.lib;d3d11.lib;d3d12.lib;dxgi.lib;dxguid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup Label="Tests">
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="support\GifBuilder.cpp" />
+    <ClCompile Include="support\GpuSession.cpp" />
+    <ClCompile Include="support\LaunchProbe.cpp" />
+    <ClCompile Include="support\LocalizationServiceStub.cpp" />
+    <ClCompile Include="support\ModelFiles.cpp" />
+    <ClCompile Include="support\OffscreenCanvas.cpp" />
+    <ClCompile Include="support\RegistrySandbox.cpp" />
+    <ClCompile Include="support\RepositoryRoot.cpp" />
+    <ClCompile Include="support\TemporaryDirectory.cpp" />
+    <ClCompile Include="support\win32\ExecutablePathSeam.cpp" />
+    <ClCompile Include="support\win32\FrameRateCounterSeam.cpp" />
+    <ClCompile Include="support\win32\FreeLookInputSeam.cpp" />
+    <ClCompile Include="support\win32\ImageClipboardSeam.cpp" />
+    <ClCompile Include="support\win32\ImagePrinterSeam.cpp" />
+    <ClCompile Include="support\win32\InstanceChannelSeam.cpp" />
+    <ClCompile Include="support\win32\KnownFoldersSeam.cpp" />
+    <ClCompile Include="support\win32\LinkOpenerSeam.cpp" />
+    <ClCompile Include="support\win32\ShellRegistrarSeam.cpp" />
+    <ClCompile Include="support\win32\TimerScopeSeam.cpp" />
+    <ClCompile Include="support\win32\WindowPlacementSeam.cpp" />
+    <ClCompile Include="unit\App\AppDialogTests.cpp" />
+    <ClCompile Include="unit\App\AyzitSettingsTests.cpp" />
+    <ClCompile Include="unit\App\LanguageTests.cpp" />
+    <ClCompile Include="unit\App\LaunchRequestTests.cpp" />
+    <ClCompile Include="unit\App\ResourceTests.cpp" />
+    <ClCompile Include="unit\App\SettingsPresenterTests.cpp" />
+    <ClCompile Include="unit\App\ShellIntegrationTests.cpp" />
+    <ClCompile Include="unit\Core\ExceptionTests.cpp" />
+    <ClCompile Include="unit\Core\FileTests.cpp" />
+    <ClCompile Include="unit\Core\IniFileTests.cpp" />
+    <ClCompile Include="unit\Core\KnownFoldersTests.cpp" />
+    <ClCompile Include="unit\Core\ObjectTests.cpp" />
+    <ClCompile Include="unit\Core\RecentFilesTrackerTests.cpp" />
+    <ClCompile Include="unit\GUI\BitmapConversionTests.cpp" />
+    <ClCompile Include="unit\GUI\CursorTests.cpp" />
+    <ClCompile Include="unit\GUI\DialogServiceTests.cpp" />
+    <ClCompile Include="unit\GUI\FileDropTargetTests.cpp" />
+    <ClCompile Include="unit\GUI\ImageViewportTests.cpp" />
+    <ClCompile Include="unit\GUI\MenuTests.cpp" />
+    <ClCompile Include="unit\GUI\TimelineViewTests.cpp" />
+    <ClCompile Include="unit\GUI\TransportControllerTests.cpp" />
+    <ClCompile Include="unit\GUI\ViewportMathTests.cpp" />
+    <ClCompile Include="unit\Graphics\AnimationPassesTests.cpp" />
+    <ClCompile Include="unit\Graphics\AnimationSamplerTests.cpp" />
+    <ClCompile Include="unit\Graphics\BitmapTests.cpp" />
+    <ClCompile Include="unit\Graphics\TextureEmbeddingChoiceTests.cpp" />
+    <ClCompile Include="unit\Graphics\PlaybackCueTests.cpp" />
+    <ClCompile Include="unit\Graphics\FramePacerTests.cpp" />
+    <ClCompile Include="unit\Graphics\AnimationTickRateTests.cpp" />
+    <ClCompile Include="unit\Graphics\CameraTests.cpp" />
+    <ClCompile Include="unit\Graphics\D3D12\CompositorTests.cpp" />
+    <ClCompile Include="unit\Graphics\D3D12\ContextTests.cpp" />
+    <ClCompile Include="unit\Graphics\D3D12\RendererTests.cpp" />
+    <ClCompile Include="unit\Graphics\ImageTests.cpp" />
+    <ClCompile Include="unit\Graphics\ModelConverterTests.cpp" />
+    <ClCompile Include="unit\Graphics\ModelFileReaderTests.cpp" />
+    <ClCompile Include="unit\Graphics\ModelTests.cpp" />
+    <ClCompile Include="unit\Graphics\OverlayTests.cpp" />
+    <ClCompile Include="unit\Graphics\PrintTests.cpp" />
+    <ClCompile Include="unit\Graphics\RenderPassChainTests.cpp" />
+    <ClCompile Include="unit\Graphics\TexturePlacerTests.cpp" />
+    <ClCompile Include="unit\System\FreeLookInputTests.cpp" />
+    <ClCompile Include="unit\System\ImageClipboardTests.cpp" />
+    <ClCompile Include="unit\System\InstanceChannelTests.cpp" />
+    <ClCompile Include="unit\System\LinkOpenerTests.cpp" />
+    <ClCompile Include="unit\System\ProcessTests.cpp" />
+    <ClCompile Include="unit\System\ShellRegistrarTests.cpp" />
+    <ClCompile Include="unit\System\TimeTests.cpp" />
+    <ClCompile Include="unit\System\WindowTests.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="TestHeaders">
+    <ClInclude Include="support\AnimatedScene.hpp" />
+    <ClInclude Include="support\Assimp.hpp" />
+    <ClInclude Include="support\FakeDispatcherTimer.hpp" />
+    <ClInclude Include="support\FakeShellRegistrar.hpp" />
+    <ClInclude Include="support\GifBuilder.hpp" />
+    <ClInclude Include="support\GpuSession.hpp" />
+    <ClInclude Include="support\LaunchProbe.hpp" />
+    <ClInclude Include="support\MessagePump.hpp" />
+    <ClInclude Include="support\ModelFiles.hpp" />
+    <ClInclude Include="support\ObjectContract.hpp" />
+    <ClInclude Include="support\OffscreenCanvas.hpp" />
+    <ClInclude Include="support\Pixels.hpp" />
+    <ClInclude Include="support\RegistrySandbox.hpp" />
+    <ClInclude Include="support\RepositoryRoot.hpp" />
+    <ClInclude Include="support\TemporaryDirectory.hpp" />
+    <ClInclude Include="support\win32\FakeClipboard.hpp" />
+    <ClInclude Include="support\win32\FakeClock.hpp" />
+    <ClInclude Include="support\win32\FakeInput.hpp" />
+    <ClInclude Include="support\win32\FakeMonitors.hpp" />
+    <ClInclude Include="support\win32\FakePrinter.hpp" />
+    <ClInclude Include="support\win32\FakeProcess.hpp" />
+    <ClInclude Include="support\win32\FakeShell.hpp" />
+    <ClInclude Include="support\xaml\FakeXaml.hpp" />
+    <ClInclude Include="support\xaml\XamlDialog.hpp" />
+    <ClInclude Include="support\xaml\XamlElements.hpp" />
+    <ClInclude Include="support\xaml\XamlInput.hpp" />
+    <ClInclude Include="support\xaml\XamlMedia.hpp" />
+    <ClInclude Include="support\xaml\XamlObject.hpp" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="support\xaml\wil\resource.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Dispatching.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Input.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Xaml.Controls.Primitives.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Xaml.Controls.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Xaml.Input.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Xaml.Media.Imaging.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Xaml.Media.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Xaml.Shapes.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.Xaml.h" />
+    <ClInclude Include="support\xaml\winrt\Microsoft.UI.h" />
+  </ItemGroup>
+  <ItemGroup Label="ProductionSources">
+    <ClCompile Include="..\LaunchRequest.cpp" />
+    <ClCompile Include="..\framework\Core\Object\OObject.cpp" />
+    <ClCompile Include="..\framework\Core\Error\Exception\OException.cpp" />
+    <ClCompile Include="..\framework\Core\Error\ExceptionHandler\OExceptionHandler.cpp" />
+    <ClCompile Include="..\framework\Core\IO\File\IFile.cpp" />
+    <ClCompile Include="..\framework\Core\IO\File\OFile.cpp" />
+    <ClCompile Include="..\framework\Core\IO\File\OTextFile.cpp" />
+    <ClCompile Include="..\framework\Core\IO\File\OIniFile.cpp" />
+    <ClCompile Include="..\framework\Core\Settings\OProgramSettings.cpp" />
+    <ClCompile Include="..\framework\Core\RecentFiles\ORecentFilesTracker.cpp" />
+    <ClCompile Include="..\framework\System\Time\UnixTime.cpp" />
+    <ClCompile Include="..\OAyzitSettings.cpp" />
+    <ClCompile Include="..\OSettingsPresenter.cpp" />
+    <ClCompile Include="..\OShellIntegration.cpp" />
+    <ClCompile Include="..\AyzitShell.cpp" />
+    <ClCompile Include="..\AyzitPaths.cpp" />
+    <ClCompile Include="..\ModelFormats.cpp" />
+    <ClCompile Include="..\framework\Graphics\Model\OModelFileReader.cpp" />
+    <ClCompile Include="..\framework\Graphics\Model\OAssimpModelDecoder.cpp" />
+    <ClCompile Include="..\framework\Graphics\Model\AnimationTickRate.cpp" />
+    <ClCompile Include="..\framework\Graphics\Image\OWicImageDecoder.cpp" />
+    <ClCompile Include="..\framework\Graphics\Image\OFreeImageDecoder.cpp" />
+    <ClCompile Include="..\framework\Graphics\Image\OImageFileReader.cpp" />
+    <ClCompile Include="..\framework\System\Window\WindowIcon.cpp" />
+    <ClCompile Include="..\LocalizedDialog.cpp" />
+    <ClCompile Include="..\OAboutDialog.cpp" />
+    <ClCompile Include="..\OSettingsDialog.cpp" />
+    <ClCompile Include="..\framework\GUI\Cursor\OClickableCursorRule.cpp" />
+    <ClCompile Include="..\framework\GUI\Cursor\OHoverCursorController.cpp" />
+    <ClCompile Include="..\framework\GUI\Cursor\OSurfaceCursorRule.cpp" />
+    <ClCompile Include="..\framework\GUI\Cursor\OViewportDragCursorRule.cpp" />
+    <ClCompile Include="..\framework\GUI\Dialog\ODialogService.cpp" />
+    <ClCompile Include="..\framework\GUI\DragDrop\OFileDropTarget.cpp" />
+    <ClCompile Include="..\framework\GUI\Menu\OMenuFactory.cpp" />
+    <ClCompile Include="..\framework\GUI\Menu\ORecentFilesMenu.cpp" />
+    <ClCompile Include="..\framework\GUI\Presentation\BitmapConversion.cpp" />
+    <ClCompile Include="..\framework\GUI\Transport\OTimelineView.cpp" />
+    <ClCompile Include="..\framework\GUI\Transport\OTransportController.cpp" />
+    <ClCompile Include="..\framework\GUI\Viewport\OFitOrNativeFraming.cpp" />
+    <ClCompile Include="..\framework\GUI\Viewport\OImageViewport.cpp" />
+    <ClCompile Include="..\framework\Graphics\Animation\OAnimationSampler.cpp" />
+    <ClCompile Include="..\framework\Graphics\Camera\OFlyCamera.cpp" />
+    <ClCompile Include="..\framework\Graphics\Camera\OOrbitCamera.cpp" />
+    <ClCompile Include="..\framework\Graphics\Model\ModelInfoText.cpp" />
+    <ClCompile Include="..\framework\Graphics\ModelConversion\OAnimationRetimer.cpp" />
+    <ClCompile Include="..\framework\Graphics\ModelConversion\OAssimpModelExporter.cpp" />
+    <ClCompile Include="..\framework\Graphics\ModelConversion\OChannelKeyAligner.cpp" />
+    <ClCompile Include="..\framework\Graphics\ModelConversion\OModelConverter.cpp" />
+    <ClCompile Include="..\framework\Graphics\ModelConversion\ORotationKeyRefiner.cpp" />
+    <ClCompile Include="..\framework\Graphics\ModelConversion\OTexturePlacer.cpp" />
+    <ClCompile Include="..\framework\Graphics\ModelConversion\OTextureEmbeddingChoice.cpp" />
+    <ClCompile Include="..\OAyzitHudSource.cpp" />
+    <ClCompile Include="..\framework\GUI\Presentation\OImagePresenter.cpp" />
+    <ClCompile Include="..\framework\Graphics\Bitmap\OBitmapFactory.cpp" />
+    <ClCompile Include="..\framework\Graphics\Bitmap\OContinuousBitmap.cpp" />
+    <ClCompile Include="..\framework\Graphics\Bitmap\OStillBitmap.cpp" />
+    <ClCompile Include="..\framework\Graphics\Bitmap\OSurfaceBitmapFactory.cpp" />
+    <ClCompile Include="..\framework\Graphics\Image\ImageInfoText.cpp" />
+    <ClCompile Include="..\framework\Graphics\Image\OFreeImageEncoder.cpp" />
+    <ClCompile Include="..\framework\Graphics\Image\OImageMetadataReader.cpp" />
+    <ClCompile Include="..\framework\Graphics\Image\OWicImageThumbnailer.cpp" />
+    <ClCompile Include="..\framework\Graphics\Overlay\OAxisGizmo.cpp" />
+    <ClCompile Include="..\framework\Graphics\Overlay\OCaptionButtons.cpp" />
+    <ClCompile Include="..\framework\Graphics\Overlay\OViewportControls.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\O2DRenderer.cpp" />
+    <ClCompile Include="..\framework\Graphics\Resource\OGraphicsResourceKeeper.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\ORenderPassChain.cpp" />
+    <ClCompile Include="..\framework\Graphics\Compositor\OD2DCompositor.cpp" />
+    <ClCompile Include="..\framework\Graphics\Compositor\OD3D11On12Bridge.cpp" />
+    <ClCompile Include="..\framework\Graphics\Compositor\OFrameMailbox.cpp" />
+    <ClCompile Include="..\framework\Graphics\Compositor\OFramePacer.cpp" />
+    <ClCompile Include="..\framework\Graphics\Compositor\ORenderWorker.cpp" />
+    <ClCompile Include="..\framework\Graphics\Compositor\OSharedFrameRing.cpp" />
+    <ClCompile Include="..\framework\Graphics\D3D12\OD3D12Context.cpp" />
+    <ClCompile Include="..\framework\Graphics\D3D12\OFrameDescriptorRing.cpp" />
+    <ClCompile Include="..\framework\Graphics\D3D12\OPsoBuilder.cpp" />
+    <ClCompile Include="..\framework\Graphics\D3D12\ORenderTargetPool.cpp" />
+    <ClCompile Include="..\framework\Graphics\D3D12\ORootSigBuilder.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\O3DRenderer.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\OIblBaker.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\Passes\OBloomPass.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\Passes\OGBufferPass.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\Passes\OGridPass.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\Passes\OLightingPass.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\Passes\OSkyboxPass.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\Passes\OSsaoPass.cpp" />
+    <ClCompile Include="..\framework\Graphics\Renderer\Passes\OTonemapResolvePass.cpp" />
+  </ItemGroup>
+  <ItemGroup Label="Shaders">
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\GBufferVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>VSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\GBufferPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\ShadowVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>VSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\FullscreenVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>VSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\LightingPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\TonemapResolvePS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\BloomBrightPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\BloomBlurPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\SsaoPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\SsaoBlurPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\IblSkyPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\IblIrradiancePS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\SkyboxPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+    <FxCompile Include="$(RepoRoot)framework\Graphics\Renderer\Shaders\GridPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>PSMain</EntryPointName>
+    </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <ResourceCompile Include="AyzitTests.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="$(GoogleTestPackage)build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.targets" Condition="Exists('$(GoogleTestPackage)build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.targets')" />
+  </ImportGroup>
+  <!-- Without the package, say what to do instead of failing with "gtest.h not found". -->
+  <Target Name="EnsureGoogleTest" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(GoogleTestPackage)build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-dyn.targets')" Text="The GoogleTest package is missing. Restore the solution's NuGet packages in Visual Studio (Restore NuGet Packages)." />
+  </Target>
+  <!-- The native DLLs must sit next to the exe or the test process never starts. -->
+  <Target Name="CopyNativeDlls" AfterTargets="Build">
+    <Copy SourceFiles="$(RepoRoot)libs\FreeImage\FreeImage.dll;$(RepoRoot)libs\Assimp\assimp-vc145-mt.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

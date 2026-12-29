@@ -41,16 +41,29 @@ using winrt::Microsoft::UI::Xaml::Media::Imaging::WriteableBitmap;
 
 namespace
 {
-	void copyDecodedPixels(const DecodedImage& image, const WriteableBitmap& bitmap)
+	// The caller keeps 'buffer' alive for as long as it uses the pointer.
+	std::uint8_t* bytesOf(const auto& buffer)
 	{
-		const auto buffer = bitmap.PixelBuffer();
-		auto access = buffer.as<::Windows::Storage::Streams::IBufferByteAccess>();
+		const auto access = buffer.template as<::Windows::Storage::Streams::IBufferByteAccess>();
 		std::uint8_t* bytes {nullptr};
 		winrt::check_hresult(access->Buffer(&bytes));
 
-		const std::size_t available = static_cast<std::size_t>(buffer.Capacity());
-		const std::size_t produced  = static_cast<std::size_t>(image.stride()) * image.height();
-		std::memcpy(bytes, image.pixels(), (std::min)(available, produced));
+		return bytes;
+	}
+
+	// Row by row: a WriteableBitmap is tightly packed (4 bytes per pixel), while the
+	// decoded image may pad its rows up to its stride.
+	void copyDecodedPixels(const DecodedImage& image, const WriteableBitmap& bitmap)
+	{
+		const std::size_t rowBytes = static_cast<std::size_t>(image.width()) * 4;
+		const std::size_t copied   = (std::min)(rowBytes, static_cast<std::size_t>(image.stride()));
+		const auto*       source   = static_cast<const std::uint8_t*>(image.pixels());
+		const auto        buffer   = bitmap.PixelBuffer();
+		std::uint8_t*     target   = bytesOf(buffer);
+
+		for (std::size_t y = 0; y < image.height(); ++y) {
+			std::memcpy(target + y * rowBytes, source + y * image.stride(), copied);
+		}
 		bitmap.Invalidate();
 	}
 }

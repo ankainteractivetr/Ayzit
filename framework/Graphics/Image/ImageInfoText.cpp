@@ -38,6 +38,9 @@ namespace anka::Graphics::Image::ImageInfoText
    {
       const std::wstring k_dash {L"—"};
 
+      // From here on one decimal rounds up to "1024.0", which belongs to the next unit.
+      constexpr double k_nextUnit {1023.95};
+
       // Scale a non-zero byte count to the largest unit that keeps it readable.
       std::wstring scaleBytes(std::uint64_t bytes)
       {
@@ -45,7 +48,7 @@ namespace anka::Graphics::Image::ImageInfoText
          double      value {static_cast<double>(bytes)};
          std::size_t unit  {0};
 
-         while (value >= 1024.0 && unit + 1 < std::size(units)) {
+         while (value >= k_nextUnit && unit + 1 < std::size(units)) {
             value /= 1024.0;
             ++unit;
          }
@@ -83,7 +86,7 @@ namespace anka::Graphics::Image::ImageInfoText
       if (bytes == 0)
          return k_dash;
 
-      const std::uint64_t kib {(bytes + 1023) / 1024};
+      const std::uint64_t kib {bytes / 1024 + (bytes % 1024 != 0 ? 1 : 0)};   // rounds up without overflowing
       return std::format(L"{} KB", kib);
    }
 

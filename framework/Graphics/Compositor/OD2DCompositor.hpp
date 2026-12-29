@@ -87,7 +87,7 @@ namespace anka::Graphics::Compositor
          void          setVsync(bool enabled);
 
          // Whether the render thread should present this loop. VSYNC on: always true (Present(1)
-         // then paces it); off: true once a display-refresh period has elapsed since the last present.
+         // then paces it); off: true when the next frame is due, one per display refresh (60 a second at least).
          bool          presentReady(void);
 
          // Apply the panel's DPI composition transform to the swap chain (UI thread). Serialized

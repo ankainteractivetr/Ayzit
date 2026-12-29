@@ -46,6 +46,7 @@ SOFTWARE.
 
 using namespace anka::Graphics::Compositor;
 
+using anka::Graphics::Animation::PlaybackCue;
 using anka::Graphics::Renderer::O3DRenderer;
 using anka::Graphics::Renderer::RenderView;
 using anka::Graphics::D3D12::OD3D12Context;
@@ -89,8 +90,7 @@ struct ORenderWorker::Impl
 
    std::mutex                              m_inputLock;
    RenderView                              m_view {};
-   int                                     m_clip {-1};
-   double                                  m_time {0.0};
+   PlaybackCue                             m_cue {};
    std::shared_ptr<const ModelData>        m_pendingModel;
    bool                                    m_modelDirty {false};
 
@@ -140,11 +140,10 @@ struct ORenderWorker::Impl
       m_view = view;
    }
 
-   void submitAnimation(int clipIndex, double timeSeconds)
+   void submitAnimation(const PlaybackCue& cue)
    {
       const std::lock_guard<std::mutex> lock {m_inputLock};
-      m_clip = clipIndex;
-      m_time = timeSeconds;
+      m_cue = cue;
    }
 
    void submitModel(std::shared_ptr<const ModelData> model)
@@ -225,12 +224,11 @@ struct ORenderWorker::Impl
       model ? (void)m_renderer.setModel(*model) : m_renderer.clearModel();
    }
 
-   void snapshotInput(RenderView& view, int& clip, double& time)
+   void snapshotInput(RenderView& view, PlaybackCue& cue)
    {
       const std::lock_guard<std::mutex> lock {m_inputLock};
       view = m_view;
-      clip = m_clip;
-      time = m_time;
+      cue  = m_cue;
    }
 
    bool shouldBail(std::stop_token token) const
@@ -263,9 +261,10 @@ struct ORenderWorker::Impl
       m_renderFps.store(m_fpsCounter.framesPerSecond(), std::memory_order_relaxed);
    }
 
-   void produce(std::uint32_t slot, const RenderView& view, int clip, double time)
+   // The pose is taken for the instant this frame is drawn, not for the UI's last update.
+   void produce(std::uint32_t slot, const RenderView& view, const PlaybackCue& cue)
    {
-      m_renderer.updateAnimation(clip, time);
+      m_renderer.updateAnimation(cue.clip, cue.secondsAt(PlaybackCue::Clock::now()));
       m_context.beginFrameForSlot(slot);
       m_renderer.recordScene(view, m_compositor.ring().rtv(slot));   // the chain owns binding + clear now
 
@@ -309,14 +308,14 @@ struct ORenderWorker::Impl
 
             applyPendingModel();
 
-            RenderView view; int clip {-1}; double time {0.0};
-            snapshotInput(view, clip, time);
+            RenderView view; PlaybackCue cue;
+            snapshotInput(view, cue);
 
             const std::optional<std::uint32_t> slot = acquireSlot(token);
             if (!slot)
                continue;
 
-            produce(*slot, view, clip, time);
+            produce(*slot, view, cue);
             tickFrameRate();   // the engine's render rate -- free-runs when vsync is off
 
             if (m_compositor.presentReady()) {   // vsync on blocks here (paces); off polls (engine runs flat out)
@@ -371,9 +370,9 @@ void ORenderWorker::submitView(const RenderView& view)
    m_pImpl->submitView(view);
 }
 // -----------------------------------------------------------------------------
-void ORenderWorker::submitAnimation(int clipIndex, double timeSeconds)
+void ORenderWorker::submitAnimation(const PlaybackCue& cue)
 {
-   m_pImpl->submitAnimation(clipIndex, timeSeconds);
+   m_pImpl->submitAnimation(cue);
 }
 // -----------------------------------------------------------------------------
 void ORenderWorker::submitModel(std::shared_ptr<const ModelData> model)

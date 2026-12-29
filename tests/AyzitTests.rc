@@ -1,0 +1,2 @@
+// The icon WindowIcon.cpp looks up in the running executable (id 1, as in Ayzit.rc).
+1 ICON "..\\Ayzit.ico"

@@ -11,4 +11,6 @@
        MSB4057 ("target Deploy does not exist") right after the .exe links fine,
        making a successful build look failed. Build alone produces the runnable exe. -->
   <Project Path="Ayzit.vcxproj" Id="0d006688-7884-4971-b561-7aaa0d50ef94" />
+  <!-- GoogleTest unit tests for the framework and the application (see README, "Tests"). -->
+  <Project Path="tests/AyzitTests.vcxproj" Id="7b1f6a52-3c0e-4e0b-9a43-5d0c2f7e81aa" />
 </Solution>

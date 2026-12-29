@@ -469,6 +469,9 @@
     <ClInclude Include="framework\Graphics\Compositor\OFrameMailbox.hpp">
       <Filter>framework\Graphics\Compositor</Filter>
     </ClInclude>
+    <ClInclude Include="framework\Graphics\Compositor\OFramePacer.hpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClInclude>
     <ClInclude Include="framework\Graphics\Compositor\OSharedFrameRing.hpp">
       <Filter>framework\Graphics\Compositor</Filter>
     </ClInclude>
@@ -488,6 +491,9 @@
       <Filter>framework\Graphics\Camera</Filter>
     </ClInclude>
     <ClInclude Include="framework\Graphics\Camera\OFlyCamera.hpp">
+      <Filter>framework\Graphics\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Camera\PerspectiveLens.hpp">
       <Filter>framework\Graphics\Camera</Filter>
     </ClInclude>
     <ClInclude Include="framework\Graphics\Overlay\OAxisGizmo.hpp">
@@ -706,10 +712,16 @@
     <ClInclude Include="framework\Graphics\Animation\OAnimationSampler.hpp">
       <Filter>framework\Graphics\Animation</Filter>
     </ClInclude>
+    <ClInclude Include="framework\Graphics\Animation\PlaybackCue.hpp">
+      <Filter>framework\Graphics\Animation</Filter>
+    </ClInclude>
     <ClInclude Include="framework\Graphics\Model\IModelDecoder.hpp">
       <Filter>framework\Graphics\Model</Filter>
     </ClInclude>
     <ClInclude Include="framework\Graphics\Model\OAssimpModelDecoder.hpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\Model\AnimationTickRate.hpp">
       <Filter>framework\Graphics\Model</Filter>
     </ClInclude>
     <ClInclude Include="framework\Graphics\Model\IModelFileReader.hpp">
@@ -746,6 +758,9 @@
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClInclude>
     <ClInclude Include="framework\Graphics\ModelConversion\OTexturePlacer.hpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClInclude>
+    <ClInclude Include="framework\Graphics\ModelConversion\OTextureEmbeddingChoice.hpp">
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClInclude>
     <ClInclude Include="IAyzitSettings.hpp">
@@ -939,6 +954,9 @@
     <ClCompile Include="framework\Graphics\Compositor\OFrameMailbox.cpp">
       <Filter>framework\Graphics\Compositor</Filter>
     </ClCompile>
+    <ClCompile Include="framework\Graphics\Compositor\OFramePacer.cpp">
+      <Filter>framework\Graphics\Compositor</Filter>
+    </ClCompile>
     <ClCompile Include="framework\Graphics\Compositor\OSharedFrameRing.cpp">
       <Filter>framework\Graphics\Compositor</Filter>
     </ClCompile>
@@ -1038,6 +1056,9 @@
     <ClCompile Include="framework\Graphics\Model\OAssimpModelDecoder.cpp">
       <Filter>framework\Graphics\Model</Filter>
     </ClCompile>
+    <ClCompile Include="framework\Graphics\Model\AnimationTickRate.cpp">
+      <Filter>framework\Graphics\Model</Filter>
+    </ClCompile>
     <ClCompile Include="framework\Graphics\Model\OModelFileReader.cpp">
       <Filter>framework\Graphics\Model</Filter>
     </ClCompile>
@@ -1060,6 +1081,9 @@
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClCompile>
     <ClCompile Include="framework\Graphics\ModelConversion\OTexturePlacer.cpp">
+      <Filter>framework\Graphics\ModelConversion</Filter>
+    </ClCompile>
+    <ClCompile Include="framework\Graphics\ModelConversion\OTextureEmbeddingChoice.cpp">
       <Filter>framework\Graphics\ModelConversion</Filter>
     </ClCompile>
     <ClCompile Include="OAyzitSettings.cpp">

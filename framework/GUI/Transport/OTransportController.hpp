@@ -30,6 +30,7 @@ SOFTWARE.
 #include "ITransportController.hpp"
 
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -44,6 +45,10 @@ namespace anka::GUI::Transport
    * natural behavior for previewing an animation. Construct it on the UI
    * thread (the timer binds to that thread's dispatcher).
    *
+   * The timer only paces the notifications. The playhead itself follows the
+   * injected steady clock, so playback keeps true time however late the ticks
+   * arrive and position() is exact whenever it is asked.
+   *
    */
    class OTransportController final : public ITransportController
    {
@@ -51,6 +56,11 @@ namespace anka::GUI::Transport
 
          OTransportController();
          explicit OTransportController(const std::wstring& objectName);
+
+         // The time source is a dependency like any other (the tests drive it by hand);
+         // the constructors above use std::chrono::steady_clock.
+         using Clock = std::function<std::chrono::steady_clock::time_point()>;
+         OTransportController(const std::wstring& objectName, Clock clock);
          OTransportController(const OTransportController& object) = delete;
          OTransportController(OTransportController&& object) noexcept = delete;
 
@@ -76,6 +86,7 @@ namespace anka::GUI::Transport
 
          void setSpeed(double multiplier) override;
          double speed(void) const override;
+         double rate(void) const override;
 
          void play(void) override;
          void pause(void) override;

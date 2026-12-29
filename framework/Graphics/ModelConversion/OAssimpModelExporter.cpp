@@ -30,6 +30,7 @@ SOFTWARE.
 #include "OAnimationRetimer.hpp"
 #include "OChannelKeyAligner.hpp"
 #include "ORotationKeyRefiner.hpp"
+#include "OTextureEmbeddingChoice.hpp"
 #include "OTexturePlacer.hpp"
 
 // <windows.h> (via pch) defines min/max macros; Assimp's headers use the real
@@ -113,6 +114,20 @@ namespace
           || formatId == "assbin"  || formatId == "assxml" || formatId == "assjson";
    }
 
+   // The texture rule of each format, as this Assimp build writes it. A GLB is a
+   // single self-contained file. FBX and text glTF take images either way (the
+   // latter inlines them as data URIs). No other writer stores image bytes, so an
+   // image embedded in the source is extracted to a real file for those — left
+   // alone, most of them cite a meaningless "*0" or a missing name.
+   TextureEmbedding textureEmbeddingOf(std::string_view formatId)
+   {
+      if (formatId == "glb2")
+         return TextureEmbedding::Always;
+
+      const bool optional = formatId == "fbx" || formatId == "fbxa" || formatId == "gltf2";
+      return optional ? TextureEmbedding::Optional : TextureEmbedding::Never;
+   }
+
    // Assimp's glTF 1.x writers produce damaged files (overlapping buffer data) and
    // the binary one can crash the process, so they are never offered. glTF 2.0 —
    // "gltf2" / "glb2" — writes the same extensions correctly.
@@ -129,7 +144,8 @@ namespace
          return;
 
       formats.push_back({toWide(description->id), toWide(description->fileExtension),
-                         friendlyLabel(*description), formatCarriesAnimations(description->id)});
+                         friendlyLabel(*description), formatCarriesAnimations(description->id),
+                         textureEmbeddingOf(description->id)});
    }
 
 
@@ -137,21 +153,14 @@ namespace
    // Import preset for export
    // -------------------------------------------------------------------------
 
-   // Target formats the "embed textures" choice applies to: external images are
-   // inlined by aiProcess_EmbedTextures, which must run on the importer side —
-   // Assimp skips already-applied idempotent steps when exporting such a scene.
-   // Every other format gets its textures placed beside the output instead.
-   bool formatEmbedsTextures(std::string_view formatId)
+   // textureEmbeddingOf() applied to one job: the user's choice counts only where the
+   // format leaves one.
+   bool embedsTextures(const ModelExportJob& job, std::string_view formatId)
    {
-      return formatId == "glb2" || formatId == "fbx" || formatId == "fbxa";
-   }
+      OTextureEmbeddingChoice choice {job.embedTextures};
+      choice.setFormat(textureEmbeddingOf(formatId));
 
-   // Formats that can hold image bytes inside the file. For all others an image
-   // embedded in the source (a GLB's or FBX's textures) is extracted to a real
-   // file — left alone, most writers cite a meaningless "*0" or a missing name.
-   bool formatHoldsImages(std::string_view formatId)
-   {
-      return formatEmbedsTextures(formatId) || formatId == "gltf2";
+      return choice.isEmbedding();
    }
 
    // Formats whose writer loses node transforms (3DS misplaces the parts, 3MF
@@ -200,23 +209,27 @@ namespace
       if (scene == nullptr || scene->mRootNode == nullptr)
          return nullptr;
 
-      OAnimationRetimer {}.retimeToSeconds(*scene);
+      OAnimationRetimer {}.retimeToSeconds(*scene, job.sourcePath);
       return scene;
    }
 
-   // Make the textures travel with the model: inlined when asked for and possible,
-   // beside the output otherwise.
+   // Make the textures travel with the model: inlined when the format and the user's
+   // choice say so, beside the output otherwise — then images embedded in the source
+   // are written out too, so "not embedded" holds whatever the model came from.
+   //
+   // Inlining is aiProcess_EmbedTextures, which must run on the importer side: Assimp
+   // skips already-applied idempotent steps when exporting such a scene.
    aiScene* carryTextures(Assimp::Importer& importer, aiScene* scene, const ModelExportJob& job,
                           std::string_view formatId)
    {
       const OTexturePlacer placer;
 
-      if (job.embedTextures && formatEmbedsTextures(formatId)) {
+      if (embedsTextures(job, formatId)) {
          placer.repairReferences(*scene, job.sourcePath);
          return const_cast<aiScene*>(importer.ApplyPostProcessing(aiProcess_EmbedTextures));
       }
 
-      placer.placeBesideOutput(*scene, job.sourcePath, job.outputPath, !formatHoldsImages(formatId));
+      placer.placeBesideOutput(*scene, job.sourcePath, job.outputPath);
       return scene;
    }
 
@@ -318,7 +331,7 @@ bool OAssimpModelExporter::exportModel(const ModelExportJob& job) const
    if (formatId == "x")
       negateNormals(*scene);
 
-   const ExportView view {*scene, !formatHoldsImages(formatId), formatLosesNodeTransforms(formatId),
+   const ExportView view {*scene, !embedsTextures(job, formatId), formatLosesNodeTransforms(formatId),
                           needsMetreUnit(job, formatId)};
 
    Assimp::Exporter exporter;   // input scene is right-handed, so no export preprocessing
